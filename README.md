@@ -4,11 +4,13 @@ A runbook and local toolkit for moving a restaurant POS into Odoo 20. A tool-ena
 
 ## Start a migration
 
-Share this private repository link with the agent. Give it the restaurant, the source POS and location or export folder, and the intended Odoo database. Use the existing conversation when it already identifies them.
+Copy this into the agent’s chat.
 
 ```text
-Use this repository to migrate [restaurant] from [source POS and location or export folder] to [Odoo database URL, company and register]. Carry out the migration, verify it in Odoo, and keep the progress dashboard up to date.
+Visit https://github.com/jonathanbertholet/lightspeed-to-odoo and follow the instructions in the README.
 ```
+
+The agent uses the restaurant, source POS or export folder, and Odoo destination from the conversation and asks for any missing details.
 
 For a planning or audit request, say so in the prompt. Give the agent access to the private repository or an authorized checkout. It needs a writable workspace and Python 3.10+ on macOS or Linux to generate the artifacts. Live migrations also need authorized access to the vendor interfaces used for export, import and verification.
 

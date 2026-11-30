@@ -1,0 +1,5 @@
+sku,name,type,price,cost,department,price_mode
+001,House espresso,item,3.20,0.75,Drinks,fixed
+002,Market toast,item,8.50,2.90,Food,fixed
+003,Guest roast tasting,item,,1.20,Drinks,manual
+004,Extra oat milk,modifier,0.45,0.18,Drinks,fixed

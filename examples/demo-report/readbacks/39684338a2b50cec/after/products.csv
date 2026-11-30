@@ -1,0 +1,6 @@
+id,name,default_code,list_price,standard_price,barcode,active,sale_ok,available_in_pos,company_id/id,taxes_id/id,pos_categ_ids/id,pos_sequence
+__import__.harbor_bistro_product_001_7a3e6b16cb75f48f,House espresso,001,3.50,0.75,,true,true,true,demo.bistro_company,demo.drinks_tax,"__import__.harbor_bistro_category_menucoffee_98f76df131a5e30f,__import__.harbor_bistro_category_routebartickets_17b9b5c28db3baf6",10
+__import__.harbor_bistro_product_002_a1dd6837f284625b,Market toast,002,8.50,2.90,,true,true,true,demo.bistro_company,demo.food_tax,"__import__.harbor_bistro_category_menulunch_e3f4b405d90fd2a9,__import__.harbor_bistro_category_routekitchentickets_0152fc9297c47321",20
+__import__.harbor_bistro_product_003_88c0413bfef1d057,Guest roast tasting,003,0,1.20,,true,true,false,demo.bistro_company,demo.drinks_tax,__import__.harbor_bistro_category_menucoffee_98f76df131a5e30f,50
+__import__.harbor_bistro_product_004_9c1850fcaa632f21,Extra oat milk,004,0.45,0.18,,true,false,false,demo.bistro_company,demo.drinks_tax,,60
+__import__.harbor_bistro_product_099_495e31529a5c65b6,Winter special,099,7.20,2.30,,false,false,false,demo.bistro_company,demo.food_tax,,70

@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Lightspeed to Odoo migration</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f4f6f8;
+      --surface: #fff;
+      --ink: #152739;
+      --muted: #506379;
+      --line: #d9e1e9;
+      --accent: #23599a;
+      --accent-soft: #e9f1fc;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--background);
+      font: 1rem/1.55 system-ui, -apple-system, sans-serif;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+
+    .shell { width: min(72rem, calc(100% - 3rem)); margin-inline: auto; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .75rem 1.5rem;
+      min-height: 4.3rem;
+      padding-block: .75rem;
+    }
+    .brand { font-weight: 760; letter-spacing: -.025em; }
+    .project-links { display: flex; gap: .5rem 1.4rem; flex-wrap: wrap; }
+    .project-links a { font-size: .88rem; font-weight: 620; }
+
+    main { padding-block: clamp(1.8rem, 4vw, 3.5rem) 4rem; }
+    .heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.8rem;
+    }
+    h1, h2, h3, h4, p { margin: 0; }
+    h1 {
+      max-inline-size: 20ch;
+      margin-bottom: .45rem;
+      font-size: clamp(2rem, 4vw, 3.15rem);
+      line-height: 1.1;
+      letter-spacing: -.05em;
+    }
+    h2 { font-size: 1.22rem; line-height: 1.25; letter-spacing: -.025em; }
+    .timestamp { color: var(--muted); font-size: .9rem; }
+    time { font-variant-numeric: tabular-nums; }
+    .refresh, .reset {
+      min-height: 2.65rem;
+      padding: .42rem .85rem;
+      border-radius: .55rem;
+      font-weight: 650;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .refresh:hover, .reset:hover { background: var(--accent-soft); border-color: #9cb8dc; }
+    .refresh span { display: inline-block; margin-inline-end: .25rem; font-size: 1.12em; }
+
+    .dashboard-tabs {
+      display: flex;
+      gap: .35rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .dashboard-tabs a {
+      padding: .65rem .85rem;
+      border-bottom: 3px solid transparent;
+      color: var(--muted);
+      font-weight: 680;
+      text-decoration: none;
+    }
+    .dashboard-tabs a:hover, .dashboard-tabs a[aria-current="page"] { color: var(--accent); }
+    .dashboard-tabs a[aria-current="page"] { border-bottom-color: var(--accent); }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+      gap: .75rem;
+      margin-bottom: 1.65rem;
+    }
+    .summary button {
+      display: grid;
+      justify-items: start;
+      gap: .15rem;
+      min-width: 0;
+      padding: .85rem 1rem;
+      text-align: start;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: .7rem;
+    }
+    .summary button:hover { border-color: #9cb8dc; }
+    .summary button[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .count { font-size: 1.9rem; font-weight: 750; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .state {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      width: fit-content;
+      max-width: 100%;
+      padding: .15rem .5rem;
+      border-radius: .32rem;
+      font-size: .77rem;
+      font-weight: 700;
+    }
+    .state::before { content: ""; width: .43rem; height: .43rem; flex: 0 0 .43rem; border-radius: 50%; background: currentColor; }
+    .state[data-status="ready"] { color: #005b64; background: #daf4f5; }
+    .state[data-status="verified"] { color: #14604b; background: #dff3eb; }
+    .state[data-status="in_progress"] { color: #24578f; background: #e4effe; }
+    .state[data-status="waiting"] { color: #754415; background: #faeddb; }
+    .state[data-status="pending"] { color: #4d5d70; background: #eef1f5; }
+    .state[data-status="excluded"] { color: #4d5d70; background: #eef1f5; }
+    .state[data-status="discussion"] { color: #61427c; background: #f0e8f8; }
+
+    .checklist { background: var(--surface); border: 1px solid var(--line); border-radius: .8rem; overflow: clip; }
+    .list-header { padding: 1.1rem 1.25rem .8rem; }
+    .tools { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; margin-top: .85rem; }
+    .search {
+      min-height: 2.65rem;
+      min-width: 0;
+      width: min(100%, 21rem);
+      padding: .45rem .7rem;
+      border: 1px solid #a8b7c8;
+      border-radius: .55rem;
+      color: var(--ink);
+      background: var(--surface);
+    }
+    .search::placeholder { color: var(--muted); opacity: 1; }
+    .result { margin-top: .6rem; color: var(--muted); font-size: .83rem; }
+    .task-section { border-top: 1px solid var(--line); }
+    .task-section-heading {
+      padding: .8rem 1.25rem;
+      background: var(--background);
+      font-size: 1rem;
+      font-weight: 720;
+      line-height: 1.3;
+    }
+    .tasks { margin: 0; padding: 0; list-style: none; }
+    .task { border-top: 1px solid var(--line); }
+    .task:nth-child(even) { background: #f9fbfd; }
+    .task-header {
+      display: grid;
+      grid-template-columns: .65rem minmax(0, 1fr) 7.6rem 8.25rem;
+      grid-template-areas: "arrow title status tally";
+      align-items: center;
+      gap: .9rem;
+      padding: .9rem 1.25rem;
+      cursor: pointer;
+      list-style: none;
+    }
+    .task-header::-webkit-details-marker { display: none; }
+    .task-header:hover { background: var(--accent-soft); }
+    .task-header:focus-visible { outline-offset: -4px; }
+    .task-arrow {
+      grid-area: arrow;
+      height: .43rem;
+      width: .43rem;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: rotate(-45deg);
+    }
+    details[open] .task-arrow { transform: rotate(45deg); }
+    .task-title { grid-area: title; font-weight: 680; line-height: 1.35; overflow-wrap: anywhere; }
+    .task-states { grid-area: status; display: grid; gap: .3rem; }
+    .task-tally { grid-area: tally; justify-self: end; color: var(--muted); font-size: .83rem; font-variant-numeric: tabular-nums; }
+    .task-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+      gap: 1rem;
+      padding: .15rem 1.25rem 1rem 2.8rem;
+    }
+    .step-group h4 { margin-bottom: .45rem; font-size: .87rem; }
+    .steps { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+    .step {
+      display: grid;
+      grid-template-columns: minmax(0, 7.15rem) minmax(0, 1fr);
+      align-items: start;
+      gap: .55rem;
+      padding: .55rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      background: var(--surface);
+      font-size: .88rem;
+      overflow-wrap: anywhere;
+    }
+    .step a { display: block; width: fit-content; margin-top: .2rem; }
+    .empty { padding: 1.2rem 1.25rem; border-top: 1px solid var(--line); color: var(--muted); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 45rem) {
+      .task-header {
+        grid-template-columns: .65rem minmax(0, 1fr) auto;
+        grid-template-areas: "arrow title title" ". status tally";
+        gap: .4rem .7rem;
+      }
+    }
+    @media (max-width: 34rem) {
+      .shell { width: calc(100% - 1.5rem); }
+      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .list-header, .task-section-heading, .task-header, .task-steps { padding-inline: .85rem; }
+      .step { grid-template-columns: 1fr; gap: .35rem; }
+    }
+    @media print {
+      body { background: white; }
+      .shell { width: 100%; }
+      .topbar, .dashboard-tabs, .tools, .refresh { display: none; }
+      .summary button, .task { break-inside: avoid; }
+      main { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <span class="brand" id="project-name"></span>
+      <nav class="project-links" id="project-links" aria-label="Migration files"></nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="heading">
+      <div>
+        <h1>Lightspeed to Odoo migration</h1>
+        <p class="timestamp">Last updated <time id="updated"></time></p>
+      </div>
+      <button class="refresh" id="refresh" type="button"><span aria-hidden="true">↻</span> Refresh</button>
+    </div>
+
+    <nav class="dashboard-tabs" aria-label="Dashboard views">
+      <a id="migration-tab" href="#migration" aria-current="page">Migration progress</a>
+      <a id="materials-tab" href="#materials">Materials setup &amp; requirements</a>
+    </nav>
+
+    <div class="summary" id="summary" role="group" aria-label="Filter by status"></div>
+    <section class="checklist" aria-labelledby="checklist-heading">
+      <div class="list-header">
+        <h2 id="checklist-heading">Migration checklist</h2>
+        <div class="tools">
+          <label class="sr-only" for="search">Find a section, task or step</label>
+          <input class="search" id="search" type="search" placeholder="Find a section, task or step" autocomplete="off">
+          <button class="reset" id="reset" type="button">Clear filters</button>
+        </div>
+        <p class="result" id="results" role="status" aria-atomic="true"></p>
+      </div>
+      <div id="migration"></div>
+      <div id="materials" hidden></div>
+      <p class="empty" id="empty" hidden>No tasks match your filters.</p>
+      <noscript><p class="empty">Enable JavaScript to display the saved migration status.</p></noscript>
+    </section>
+  </main>
+
+  <script id="migration-data" type="application/json">{"name": "Harbor Bistro · Synthetic example", "revision": "bdb48f41e7274865", "updated_at": "2026-11-30T16:24:27+00:00", "statuses": {"verified": "Verified", "ready": "Ready", "in_progress": "In progress", "waiting": "Waiting", "discussion": "For discussion", "pending": "Pending", "excluded": "Out of scope"}, "sections": {"planning": "Scope and documentation", "export": "Source export", "imports": "Import and verification", "configuration": "Site configuration", "equipment": "Equipment and connections"}, "items": [{"id": "source-documentation", "section": "planning", "title": "Versioned reference index", "status": "verified", "steps": [{"status": "verified", "text": "Official references prepared for 9 topics. Review the ones that apply.", "link": "output/documentation-index.md"}]}, {"id": "source-catalog", "section": "export", "title": "Catalog and menu snapshot", "status": "verified", "steps": [{"status": "verified", "text": "4 active and 1 archived records passed source validation.", "link": "output/bdb48f41e7274865/normalized-products.csv"}, {"status": "verified", "text": "2 screens and 3 placements captured. 2 products are planned as saleable in Odoo.", "link": "output/bdb48f41e7274865/menu-crosswalk.csv"}]}, {"id": "source-floors", "section": "export", "title": "Floor and table snapshot", "status": "verified", "steps": [{"status": "verified", "text": "3 tables across 2 floors, with 8 seats.", "link": "output/bdb48f41e7274865/table-crosswalk.csv"}]}, {"id": "source-prep", "section": "export", "title": "Preparation instructions", "status": "verified", "steps": [{"status": "verified", "text": "Captured 2 choices in 1 groups.", "link": "output/bdb48f41e7274865/preparation-notes.csv"}]}, {"id": "import-pos-categories", "section": "imports", "title": "POS categories", "status": "verified", "steps": [{"status": "verified", "text": "4 planned records for pos.category.", "link": "output/bdb48f41e7274865/imports/01-pos-categories.csv"}, {"status": "verified", "text": "Matched all 4 target records by External ID and every exported field.", "link": "readbacks/39684338a2b50cec/after/pos-categories.csv"}]}, {"id": "import-products", "section": "imports", "title": "Product templates", "status": "in_progress", "steps": [{"status": "ready", "text": "5 planned records for product.template.", "link": "output/bdb48f41e7274865/imports/02-products.csv"}, {"status": "in_progress", "text": "Matched 4 of 5. Review the field differences and any extra migration IDs.", "link": "output/verification.json"}]}, {"id": "import-floors", "section": "imports", "title": "Restaurant floors", "status": "verified", "steps": [{"status": "verified", "text": "2 planned records for restaurant.floor.", "link": "output/bdb48f41e7274865/imports/03-floors.csv"}, {"status": "verified", "text": "Matched all 2 target records by External ID and every exported field.", "link": "readbacks/39684338a2b50cec/after/floors.csv"}]}, {"id": "import-tables", "section": "imports", "title": "Restaurant tables", "status": "verified", "steps": [{"status": "verified", "text": "3 planned records for restaurant.table.", "link": "output/bdb48f41e7274865/imports/04-tables.csv"}, {"status": "verified", "text": "Matched all 3 target records by External ID and every exported field.", "link": "readbacks/39684338a2b50cec/after/tables.csv"}]}, {"id": "documentation", "section": "planning", "title": "Review vendor documentation", "status": "verified", "steps": [{"status": "verified", "text": "Example module profile selected and decisions recorded.", "link": "evidence/vendor-docs.md"}]}, {"id": "target", "section": "configuration", "title": "Odoo company and register", "status": "pending", "steps": [{"status": "pending", "text": "Confirm target version, company, restaurant mode, register assignment and active session constraints."}]}, {"id": "menu", "section": "configuration", "title": "Live menu and availability", "status": "pending", "steps": [{"status": "pending", "text": "Compare the active register’s screens, tile order and availability to the menu crosswalk."}]}, {"id": "layout", "section": "configuration", "title": "Floor layout and table aliases", "status": "pending", "steps": [{"status": "pending", "text": "Compare the live floor shapes, spacing and labels with the source layout and table crosswalk."}]}, {"id": "taxes", "section": "configuration", "title": "Taxes and service presets", "status": "pending", "steps": [{"status": "pending", "text": "Confirm on-premises and takeaway handling against source evidence, including any exceptions."}]}, {"id": "modifiers", "section": "configuration", "title": "Modifiers, combos and open prices", "status": "discussion", "steps": [{"status": "pending", "text": "Use observed parent items, prices and modifiers. Record native differences and decisions."}, {"status": "discussion", "text": "Manual-price SKUs held out of the saleable menu: 003"}]}, {"id": "preparation", "section": "configuration", "title": "Preparation and notes", "status": "pending", "steps": [{"status": "pending", "text": "Match route assignments, instructions and course settings to the source."}]}, {"id": "receipts", "section": "configuration", "title": "Receipt branding and settings", "status": "pending", "steps": [{"status": "pending", "text": "Match receipt text, business contact details and the approved artwork."}]}, {"id": "staff", "section": "configuration", "title": "Employee access and permissions", "status": "pending", "steps": [{"status": "pending", "text": "Map the active roster to approved roles and record permission differences."}]}, {"id": "loyalty", "section": "configuration", "title": "Discounts, gift cards and loyalty", "status": "pending", "steps": [{"status": "pending", "text": "Check active source programs and the scope of any transferable balances."}]}, {"id": "appointments", "section": "configuration", "title": "Reservations and communications", "status": "discussion", "steps": [{"status": "discussion", "text": "Confirm whether the patio should accept public bookings."}]}, {"id": "margin", "section": "configuration", "title": "Representative margin comparison", "status": "pending", "steps": [{"status": "pending", "text": "Compare the same SKU, net sale and recorded cost against a source report if available."}]}, {"id": "printers", "section": "equipment", "title": "Receipt, kitchen and bar printers", "status": "waiting", "steps": [{"status": "waiting", "text": "The site needs to confirm the printer address and physical output."}, {"status": "verified", "text": "Matched the two printer routes in the simulated readback.", "link": "evidence/printer-routing.md"}, {"status": "waiting", "text": "Check the kitchen ticket on the deployed printer after pairing."}]}, {"id": "cash-drawer", "section": "equipment", "title": "Cash drawer", "status": "pending", "steps": [{"status": "pending", "text": "Record the supported connection and verify the intended opening behavior on site."}]}, {"id": "devices", "section": "equipment", "title": "Registers and local network", "status": "pending", "steps": [{"status": "pending", "text": "Identify the deployed devices, OS, browser and required LAN or IoT connection."}]}, {"id": "payments", "section": "equipment", "title": "Payment terminal integration", "status": "pending", "steps": [{"status": "pending", "text": "Confirm selected provider, merchant provisioning, device compatibility and connection."}]}, {"id": "fiscal", "section": "equipment", "title": "Fiscal equipment and reporting", "status": "pending", "steps": [{"status": "pending", "text": "Confirm the applicable setup with the owner and vendor before enabling fiscal processing."}]}], "counts": {"active": 4, "archived": 1, "screens": 2, "placements": 3, "menu_skus": 3, "pos": 2, "pos_placements": 2, "manual_review": ["003"], "modifiers": 1, "combos": 0, "menu_order_conflict": false}, "links": [{"text": "Vendor documentation", "link": "output/documentation-index.md"}, {"text": "Import plan", "link": "output/import-plan.json"}, {"text": "Verification report", "link": "output/verification.json"}, {"text": "Table crosswalk", "link": "output/bdb48f41e7274865/table-crosswalk.csv"}]}</script>
+  <script>
+    (() => {
+      'use strict';
+
+      const byId = id => document.getElementById(id);
+      const data = JSON.parse(byId('migration-data').textContent);
+      const search = byId('search');
+      const tasksById = new Map();
+      const groups = [];
+      const counts = new Map();
+      let activeStatus = '';
+      let activeView = 'migration';
+
+      function makeElement(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function fileLink(entry, text) {
+        const link = makeElement('a', '', text);
+        link.href = './' + entry.link.split('/').map(encodeURIComponent).join('/');
+        return link;
+      }
+
+      function badge(status) {
+        const label = makeElement('span', 'state', data.statuses[status]);
+        label.dataset.status = status;
+        return label;
+      }
+
+      function stepGroup(title, steps) {
+        const group = makeElement('section', 'step-group');
+        const list = makeElement('ul', 'steps');
+        list.setAttribute('role', 'list');
+        for (const step of steps) {
+          const line = makeElement('li', 'step');
+          const detail = makeElement('span', '', step.text);
+          if (step.link) detail.append(fileLink(step, 'Open evidence'));
+          line.append(badge(step.status), detail);
+          list.append(line);
+        }
+        group.append(makeElement('h4', '', title), list);
+        return group;
+      }
+
+      function makeTask(item) {
+        const row = makeElement('li', 'task');
+        const details = makeElement('details');
+        details.id = 'task-' + item.id;
+        const header = makeElement('summary', 'task-header');
+        const arrow = makeElement('span', 'task-arrow');
+        arrow.setAttribute('aria-hidden', 'true');
+        const completed = item.steps.filter(step => step.status === 'verified' || step.status === 'excluded');
+        const open = item.steps.filter(step => !completed.includes(step));
+        const badges = makeElement('span', 'task-states');
+        badges.append(badge(item.status));
+        header.append(arrow, makeElement('span', 'task-title', item.title), badges,
+          makeElement('span', 'task-tally', completed.length + ' resolved · ' + open.length + ' open'));
+        const steps = makeElement('div', 'task-steps');
+        if (completed.length) steps.append(stepGroup('Completed and out of scope', completed));
+        if (open.length) steps.append(stepGroup('Open', open));
+        details.append(header, steps);
+        row.append(details);
+        return {row, details};
+      }
+
+      function normalize(value) {
+        return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase();
+      }
+
+      function renderTasks() {
+        const query = normalize(search.value.trim());
+        const items = groups.filter(group => group.view === activeView).flatMap(group => group.items);
+        let shown = 0;
+        for (const group of groups) {
+          let groupShown = 0;
+          for (const task of group.items) {
+            const matches = group.view === activeView && (!activeStatus || task.status === activeStatus)
+              && task.searchText.includes(query);
+            task.row.hidden = !matches;
+            groupShown += Number(matches);
+          }
+          group.block.hidden = groupShown === 0;
+          shown += groupShown;
+        }
+        for (const [status, {button, count}] of counts) {
+          count.textContent = String(items.filter(task => task.status === status).length);
+          button.setAttribute('aria-pressed', String(status === activeStatus));
+        }
+        byId('empty').hidden = shown > 0;
+        byId('results').textContent = shown + ' of ' + items.length + ' tasks shown'
+          + (activeStatus ? ' · ' + data.statuses[activeStatus] : '');
+      }
+
+      function showDashboardView() {
+        const hash = window.location.hash.slice(1);
+        const deepLink = tasksById.get(hash);
+        activeView = deepLink ? deepLink.view : hash === 'materials' ? 'materials' : 'migration';
+        for (const view of ['migration', 'materials']) {
+          const selected = activeView === view;
+          byId(view).hidden = !selected;
+          const tab = byId(view + '-tab');
+          if (selected) tab.setAttribute('aria-current', 'page');
+          else tab.removeAttribute('aria-current');
+        }
+        byId('checklist-heading').textContent = activeView === 'materials'
+          ? 'Equipment and connections' : 'Migration checklist';
+        activeStatus = '';
+        search.value = '';
+        renderTasks();
+        if (deepLink) {
+          deepLink.details.open = true;
+          deepLink.details.scrollIntoView({block: 'nearest'});
+        }
+      }
+
+      document.title = data.name + ' · Odoo migration';
+      byId('project-name').textContent = data.name;
+      const updated = byId('updated');
+      updated.dateTime = data.updated_at;
+      updated.textContent = new Date(data.updated_at).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
+      byId('project-links').append(...data.links.map(entry => fileLink(entry, entry.text)));
+
+      for (const [id, title] of Object.entries(data.sections)) {
+        const view = id === 'equipment' ? 'materials' : 'migration';
+        const block = makeElement('section', 'task-section');
+        const heading = makeElement('h3', 'task-section-heading', title);
+        heading.id = 'heading-' + id;
+        block.setAttribute('aria-labelledby', heading.id);
+        const list = makeElement('ul', 'tasks');
+        list.setAttribute('role', 'list');
+        const items = [];
+        for (const item of data.items.filter(item => item.section === id)) {
+          const {row, details} = makeTask(item);
+          const text = [title, item.title, ...item.steps.map(step => step.text)].join(' ');
+          items.push({row, status: item.status, searchText: normalize(text)});
+          tasksById.set(details.id, {details, view});
+          list.append(row);
+        }
+        block.append(heading, list);
+        byId(view).append(block);
+        groups.push({block, view, items});
+      }
+
+      for (const status of Object.keys(data.statuses)) {
+        const button = makeElement('button');
+        const count = makeElement('span', 'count');
+        button.type = 'button';
+        button.dataset.status = status;
+        button.setAttribute('aria-controls', 'migration materials');
+        button.append(count, badge(status));
+        button.addEventListener('click', () => {
+          activeStatus = activeStatus === status ? '' : status;
+          renderTasks();
+        });
+        byId('summary').append(button);
+        counts.set(status, {button, count});
+      }
+
+      search.addEventListener('input', renderTasks);
+      byId('reset').addEventListener('click', () => {
+        activeStatus = '';
+        search.value = '';
+        renderTasks();
+      });
+      byId('refresh').addEventListener('click', () => window.location.reload());
+      window.addEventListener('hashchange', showDashboardView);
+      showDashboardView();
+    })();
+  </script>
+</body>
+</html>

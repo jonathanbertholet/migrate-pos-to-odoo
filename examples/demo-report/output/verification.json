@@ -1,0 +1,68 @@
+{
+  "revision": "bdb48f41e7274865",
+  "updated_at": "2026-11-30T16:24:27+00:00",
+  "source_counts": {
+    "active": 4,
+    "archived": 1,
+    "screens": 2,
+    "placements": 3,
+    "menu_skus": 3,
+    "pos": 2,
+    "pos_placements": 2,
+    "manual_review": [
+      "003"
+    ],
+    "modifiers": 1,
+    "combos": 0,
+    "menu_order_conflict": false
+  },
+  "stages": {
+    "pos-categories": {
+      "model": "pos.category",
+      "expected": 4,
+      "before_conflicts": [],
+      "matched": 4,
+      "differences": [],
+      "duplicate_matches": [],
+      "extra_migrated_records": []
+    },
+    "products": {
+      "model": "product.template",
+      "expected": 5,
+      "before_conflicts": [],
+      "matched": 4,
+      "differences": [
+        {
+          "id": "__import__.harbor_bistro_product_001_7a3e6b16cb75f48f",
+          "fields": [
+            {
+              "field": "list_price",
+              "expected": "3.20",
+              "actual": "3.50"
+            }
+          ]
+        }
+      ],
+      "duplicate_matches": [],
+      "extra_migrated_records": []
+    },
+    "floors": {
+      "model": "restaurant.floor",
+      "expected": 2,
+      "before_conflicts": [],
+      "matched": 2,
+      "differences": [],
+      "duplicate_matches": [],
+      "extra_migrated_records": []
+    },
+    "tables": {
+      "model": "restaurant.table",
+      "expected": 3,
+      "before_conflicts": [],
+      "matched": 3,
+      "differences": [],
+      "duplicate_matches": [],
+      "extra_migrated_records": []
+    }
+  }
+}

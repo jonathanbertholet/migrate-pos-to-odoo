@@ -1,0 +1,63 @@
+{
+  "revision": "bdb48f41e7274865",
+  "updated_at": "2026-11-30T16:24:27+00:00",
+  "target": "https://harbor-bistro.example.invalid",
+  "source_fingerprints": {
+    "active": "ce4e74feb70eb3ee8a041dbdbd7c7675ed8ffd6fd01e0fb752517e055242cb35",
+    "archive": "8687e9118fcefdbba68c497dbbf691c027501a6146fc58859b7933fb814ccef6",
+    "menu": "8eed68d96ae8a91a50feb2b538afca7dc31cdca1adc1623153a0c297c56fa7d7",
+    "tables": "3c74e85e857268b41f2c12be41964e3e2919b4434ede1bdc683ad359b98d8b7d",
+    "notes": "e5778d67cfac1089575c1f63ae2896262726064345a5b0d5db4e4e3795e33e78"
+  },
+  "source_errors": [],
+  "stages": [
+    {
+      "key": "pos-categories",
+      "model": "pos.category",
+      "status": "verified",
+      "rows": 4,
+      "file": "output/bdb48f41e7274865/imports/01-pos-categories.csv",
+      "depends_on": [],
+      "blocked_by": [],
+      "before": "readbacks/39684338a2b50cec/before/pos-categories.csv",
+      "after": "readbacks/39684338a2b50cec/after/pos-categories.csv"
+    },
+    {
+      "key": "products",
+      "model": "product.template",
+      "status": "in_progress",
+      "rows": 5,
+      "file": "output/bdb48f41e7274865/imports/02-products.csv",
+      "depends_on": [
+        "pos-categories"
+      ],
+      "blocked_by": [],
+      "before": "readbacks/39684338a2b50cec/before/products.csv",
+      "after": "readbacks/39684338a2b50cec/after/products.csv"
+    },
+    {
+      "key": "floors",
+      "model": "restaurant.floor",
+      "status": "verified",
+      "rows": 2,
+      "file": "output/bdb48f41e7274865/imports/03-floors.csv",
+      "depends_on": [],
+      "blocked_by": [],
+      "before": "readbacks/39684338a2b50cec/before/floors.csv",
+      "after": "readbacks/39684338a2b50cec/after/floors.csv"
+    },
+    {
+      "key": "tables",
+      "model": "restaurant.table",
+      "status": "verified",
+      "rows": 3,
+      "file": "output/bdb48f41e7274865/imports/04-tables.csv",
+      "depends_on": [
+        "floors"
+      ],
+      "blocked_by": [],
+      "before": "readbacks/39684338a2b50cec/before/tables.csv",
+      "after": "readbacks/39684338a2b50cec/after/tables.csv"
+    }
+  ]
+}

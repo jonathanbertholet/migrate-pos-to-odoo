@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "name": "Harbor Bistro · Synthetic example",
+  "namespace": "harbor_bistro",
+  "documentation": {
+    "extra_modules": [
+      "preparation",
+      "printers",
+      "payments",
+      "viva",
+      "appointments"
+    ]
+  },
+  "source": {
+    "path": "source",
+    "menu": "",
+    "include_archived": true,
+    "catalog_only": false,
+    "include_floors": true,
+    "include_preparation_notes": true,
+    "currency": "EUR",
+    "prices_include_tax": true
+  },
+  "target": {
+    "url": "https://harbor-bistro.example.invalid",
+    "version": "20.0",
+    "company_id": "demo.bistro_company",
+    "currency": "EUR",
+    "prices_include_tax": true
+  },
+  "mapping": {
+    "taxes_by_department": {
+      "Food": [
+        "demo.food_tax"
+      ],
+      "Drinks": [
+        "demo.drinks_tax"
+      ]
+    },
+    "taxes_by_sku": {},
+    "routing_by_department": {
+      "Food": "Kitchen tickets",
+      "Drinks": "Bar tickets"
+    },
+    "category_ids": {},
+    "product_ids": {},
+    "floor_ids": {},
+    "table_ids": {},
+    "table_numbers": {},
+    "manual_prices": {},
+    "include_off_menu": false,
+    "accept_menu_order_difference": false
+  }
+}

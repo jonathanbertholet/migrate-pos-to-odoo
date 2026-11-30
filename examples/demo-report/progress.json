@@ -1,0 +1,42 @@
+{
+  "documentation": {
+    "title": "Review vendor documentation",
+    "section": "planning",
+    "revision": "bdb48f41e7274865",
+    "status": "verified",
+    "summary": "Example module profile selected and decisions recorded.",
+    "evidence": "evidence/vendor-docs.md",
+    "checks": []
+  },
+  "printers": {
+    "title": "Receipt, kitchen and bar printers",
+    "section": "equipment",
+    "revision": "bdb48f41e7274865",
+    "status": "waiting",
+    "summary": "The site needs to confirm the printer address and physical output.",
+    "evidence": "",
+    "checks": [
+      {
+        "id": "routes",
+        "status": "verified",
+        "summary": "Matched the two printer routes in the simulated readback.",
+        "evidence": "evidence/printer-routing.md"
+      },
+      {
+        "id": "output",
+        "status": "waiting",
+        "summary": "Check the kitchen ticket on the deployed printer after pairing.",
+        "evidence": ""
+      }
+    ]
+  },
+  "appointments": {
+    "title": "Reservations and communications",
+    "section": "configuration",
+    "revision": "bdb48f41e7274865",
+    "status": "discussion",
+    "summary": "Confirm whether the patio should accept public bookings.",
+    "evidence": "",
+    "checks": []
+  }
+}

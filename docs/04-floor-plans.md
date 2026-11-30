@@ -4,7 +4,7 @@
 
 For every active floor, capture the display order, full floor name, table reference or label, seat count, shape, position and size. Record the coordinate origin, units, viewport and any decor, printed labels or background image. Include a screenshot of each full plan. If coordinates are measured from the editor rather than provided as stored values, record the reference dimensions and the measurement method. [Lightspeed floor plans](https://k-series-support.lightspeedhq.com/hc/en-us/articles/1260804656709-Creating-and-managing-floor-plans-and-tables)
 
-Create `source/tables.csv` with `floor,table_name,seats,shape,x_px,y_px,width_px,height_px,lightspeed_table_reference`. Use a stable source table reference when exposed. Enter normalized geometry for the recorded origin and keep the original screenshot or export for comparison.
+Create `source/tables.csv` with `floor,table_name,seats,shape,x_px,y_px,width_px,height_px,source_table_reference`. Use a stable source table reference when exposed. Enter normalized geometry for the recorded origin and keep the original screenshot or export for comparison.
 
 ## Import or create the floor and table records
 

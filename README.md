@@ -1,6 +1,6 @@
-# Lightspeed K-Series → Odoo restaurant migration
+# Restaurant POS → Odoo migration
 
-A reusable workflow for moving a restaurant’s Lightspeed K-Series setup into Odoo 20. It starts with the official documentation for the target version and modules, then takes a read-only source snapshot, prepares ordered imports, records live configuration, and compares the result with target readbacks.
+A reusable workflow for moving a restaurant POS setup into Odoo 20. It starts with the source vendor’s documentation and the target’s version and modules, then takes a read-only snapshot, prepares ordered imports, records live configuration, and compares the result with target readbacks. Lightspeed K-Series has a tailored export profile. For another POS, Codex researches the vendor, captures its data and maps it into the shared input format.
 
 ## Run a migration in Codex
 
@@ -11,10 +11,18 @@ python3 scripts/install_skill.py
 ```
 
 ```text
-$lightspeed-to-odoo Migrate [restaurant] from [Lightspeed location or export path] to [Odoo database URL]. Save the run in [folder].
+$lightspeed-to-odoo Migrate [restaurant] from [source POS and location or export path] to [Odoo database URL]. Save the run in [folder].
 ```
 
 Use the same run folder to resume. For a plan-only pass, say so in the invocation. The skill coordinates the live actions using authorized vendor interfaces. The Python runner works locally on the resulting files and can also be used without Codex. See [CLI inputs and artifact format](skills/lightspeed-to-odoo/references/data-contract.md).
+
+For prepared exports from another POS, select the normalized profile and give the source a name.
+
+```sh
+python3 -B skills/lightspeed-to-odoo/scripts/migrate.py run --run-dir runs/location \
+  --name 'Restaurant name' --source-profile normalized --source-system 'Source POS name' \
+  --source /path/to/normalized-exports --target https://odoo.example.invalid
+```
 
 ## Progress dashboard
 
@@ -31,6 +39,7 @@ python3 -B examples/demo.py --run-dir runs/demo
 | Stage | Guide |
 | --- | --- |
 | Confirm scope and read version-specific guidance | [Scope and documentation intake](docs/01-scope-and-documentation.md) |
+| Discover and normalize a new source POS | [Source discovery and normalization](skills/lightspeed-to-odoo/references/source-discovery.md) |
 | Collect the catalog, menus and configuration read-only | [Export Lightspeed](docs/02-export-lightspeed.md) |
 | Choose native CSV, supported forms or the official API | [Import and read back in Odoo](docs/03-import-odoo.md) |
 | Recreate numbers, aliases, geometry and booking capacity | [Floor plans and tables](docs/04-floor-plans.md) |

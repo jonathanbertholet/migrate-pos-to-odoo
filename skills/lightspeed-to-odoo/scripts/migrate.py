@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build, refresh, and verify a Lightspeed K-Series to Odoo migration workspace."""
+"""Build, refresh, and verify a restaurant POS migration to Odoo."""
 
 import argparse
 import csv
@@ -14,7 +14,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from plan import catalog_plan, checked_id, collisions, comparable, floor_plan, read_target, verify
-from source import MigrationError, read_items, read_menu, read_notes, read_tables, source_files
+from source import (LIGHTSPEED, SOURCE_PROFILES, MigrationError, read_items, read_menu, read_notes,
+                    read_tables, source_files, source_profile, source_system)
 from vendor_docs import reference_index, supports_odoo
 
 
@@ -134,6 +135,7 @@ def check_config(config):
         raise MigrationError("Supply a restaurant name")
     if not re.fullmatch(r"[a-z][a-z0-9_]{0,47}", config["namespace"]):
         raise MigrationError("Use a short namespace with lowercase letters, digits and underscores")
+    source_system(config["source"])
     for name in ("source", "target"):
         company = config[name]
         currency = company["currency"]
@@ -168,6 +170,8 @@ def open_run(root, args):
     name = getattr(args, "name", None)
     namespace = getattr(args, "namespace", None)
     source = getattr(args, "source", None)
+    profile = getattr(args, "source_profile", None)
+    source_name = getattr(args, "source_system", None)
     target = getattr(args, "target", None)
     modules = getattr(args, "modules", None)
     if creating:
@@ -176,14 +180,22 @@ def open_run(root, args):
         if any((root / name).exists() for name in ("migration-progress.html", "progress.json", "output")):
             raise MigrationError("Use a new run directory to preserve existing migration files")
         slug = re.sub(r"[^a-z0-9]+", "_", (name or root.name).lower()).strip("_")
-        namespace = namespace or f"ls_{slug[:40] or 'restaurant'}"
+        profile = profile or ("normalized" if source_name is not None else LIGHTSPEED)
+        prefix = "ls" if profile == LIGHTSPEED else "pos"
+        namespace = namespace or f"{prefix}_{slug[:40] or 'restaurant'}"
         config = defaults(name or root.name, namespace, source.resolve() if source else None, target)
+        if profile != LIGHTSPEED:
+            config["source"]["profile"] = profile
+        if source_name is not None:
+            config["source"]["system"] = source_name.strip()
         check_config(config)
     else:
         check_config(config)
         for supplied, current, label in (
             (namespace, config["namespace"], "namespace"), (name, config["name"], "name"),
             (target, config["target"]["url"], "target"),
+            (profile, source_profile(config["source"]), "source profile"),
+            (source_name.strip() if source_name is not None else None, source_system(config["source"]), "source system"),
         ):
             if supplied is not None and supplied != current:
                 raise MigrationError(f"The saved {label} differs. Review migration.json or use a new run directory.")
@@ -338,7 +350,7 @@ def live_cards(progress, revision, counts):
         else:
             cards.append(task(identity, section, title, "pending", point("pending", detail)))
     if counts.get("manual_review"):
-        message = "Manual-price SKUs held out of the saleable menu: " + ", ".join(counts["manual_review"])
+        message = "Manual-price items held out of the saleable menu: " + ", ".join(counts["manual_review"])
         card = next(item for item in cards if item["id"] == "modifiers")
         if card["status"] != "excluded":
             card["steps"].append(point("discussion", message))
@@ -434,18 +446,19 @@ def build(root, config, progress, revision, files, fingerprints):
         cards.append(card)
     cards.extend(live_cards(progress, revision, counts))
     written = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    origin = {"profile": source_profile(config["source"]), "system": source_system(config["source"])}
     write_json(root / "output" / "import-plan.json", {
         "revision": revision, "updated_at": written, "target": config["target"]["url"],
-        "source_fingerprints": fingerprints, "source_errors": errors, "stages": plan,
+        "source": origin, "source_fingerprints": fingerprints, "source_errors": errors, "stages": plan,
     })
     write_json(root / "output" / "verification.json", {
-        "revision": revision, "updated_at": written, "source_counts": counts, "stages": reports,
+        "revision": revision, "updated_at": written, "source": origin, "source_counts": counts, "stages": reports,
     })
     links = [("Vendor documentation", docs_path), ("Import plan", Path("output/import-plan.json")),
              ("Verification report", Path("output/verification.json")), ("Table crosswalk", output / "table-crosswalk.csv")]
     data = {
         "name": config["name"], "revision": revision, "updated_at": written, "statuses": STATUSES,
-        "sections": SECTIONS, "items": cards, "counts": counts,
+        "sections": SECTIONS, "items": cards, "counts": counts, "source": origin,
         "links": [{"text": title, "link": path.as_posix()} for title, path in links if (root / path).is_file()],
     }
     # JSON is inert in the page. Escaping '<' keeps arbitrary source text from ending the script tag.
@@ -495,7 +508,8 @@ def record_progress(root, args, progress, revision):
 
 def execute(root, args):
     config = open_run(root, args)
-    files = source_files(root / config["source"]["path"])
+    source = config["source"]
+    files = source_files(root / source["path"], source_profile(source))
     revision, fingerprints = snapshot_id(config, files)
     progress = read_json(root / "progress.json", {})
     if args.command == "record":
@@ -519,6 +533,9 @@ def main():
     run.add_argument("--name")
     run.add_argument("--namespace")
     run.add_argument("--source", type=Path)
+    run.add_argument("--source-profile", choices=SOURCE_PROFILES,
+                     help="Native Lightspeed layout or the normalized CSV contract")
+    run.add_argument("--source-system", help="Name of the source POS; selects normalized input unless a profile is supplied")
     run.add_argument("--target")
     run.add_argument("--modules", type=lambda value: [name.strip() for name in value.split(",") if name.strip()],
                      help="Comma-separated additional vendor documentation topics")

@@ -1,4 +1,4 @@
-screen,position,sku,source_button,source_color,source_style,odoo_product,odoo_category_id,available_in_pos
-Coffee,1,001,Espresso,,,House espresso,__import__.harbor_bistro_category_menucoffee_98f76df131a5e30f,true
-Coffee,2,003,Guest roast,,,Guest roast tasting,__import__.harbor_bistro_category_menucoffee_98f76df131a5e30f,false
-Lunch,1,002,Toast,,,Market toast,__import__.harbor_bistro_category_menulunch_e3f4b405d90fd2a9,true
+screen,position,sku,source_item_key,source_button,source_color,source_style,odoo_product,odoo_category_id,available_in_pos
+Coffee,1,001,001,Espresso,,,House espresso,__import__.harbor_bistro_category_menucoffee_98f76df131a5e30f,true
+Coffee,2,003,003,Guest roast,,,Guest roast tasting,__import__.harbor_bistro_category_menucoffee_98f76df131a5e30f,false
+Lunch,1,002,002,Toast,,,Market toast,__import__.harbor_bistro_category_menulunch_e3f4b405d90fd2a9,true

@@ -1,3 +1,4 @@
+import csv
 import json
 import re
 import shutil
@@ -53,8 +54,9 @@ class WorkflowTest(unittest.TestCase):
             path = (self.demo / entry["link"]).resolve()
             self.assertTrue(path.is_relative_to(self.demo) and path.is_file(), path)
         _, checked_in = read_dashboard(REPO / "examples/demo-report")
-        for key in ("name", "sections", "statuses", "items", "counts", "links"):
+        for key in ("name", "sections", "statuses", "items", "counts", "links", "source"):
             self.assertEqual(data[key], checked_in[key], key)
+        self.assertEqual(data["source"]["profile"], "lightspeed-k-series")
 
     def test_readbacks_detect_price_drift(self):
         report = read_json(self.demo / "output/verification.json")["stages"]
@@ -100,8 +102,60 @@ class WorkflowTest(unittest.TestCase):
         shutil.copyfile(workspace / "source/active-items.csv", misplaced)
         invoke(RUNNER, "run", "--run-dir", workspace)
         plan = read_json(workspace / "output/import-plan.json")
-        self.assertTrue(any("duplicate SKU" in error for error in plan["source_errors"]))
+        self.assertTrue(any("duplicate item key" in error for error in plan["source_errors"]))
         self.assertEqual([stage["key"] for stage in plan["stages"]], ["floors", "tables"])
+
+    def test_normalized_source_preserves_identity_with_or_without_skus(self):
+        workspace = self.root / "normalized"
+        invoke(RUNNER, "run", "--run-dir", workspace, "--source-profile", "normalized", "--source-system", "Example POS")
+        config_path = workspace / "migration.json"
+        config = read_json(config_path)
+        config["source"].update(currency="EUR", prices_include_tax=True, include_preparation_notes=False)
+        config["target"].update(url="https://odoo.example.invalid", version="20.0", company_id="demo.company",
+                                currency="EUR", prices_include_tax=True)
+        config["mapping"]["taxes_by_department"] = {"Cafe": ["demo.default_tax"]}
+        config["mapping"]["taxes_by_sku"] = {"source-101": ["demo.exception_tax"]}
+        config["documentation"]["source_references"] = [{"title": "Example export guide", "url": "https://docs.example.invalid/export"}]
+        config_path.write_text(json.dumps(config), encoding="utf-8")
+        source = workspace / "source"
+        items = source / "active-items.csv"
+        items.write_text("item_key,sku,name,type,price,cost,department\n"
+                         "source-101,,Toast,standard,5.00,1.00,Cafe\n"
+                         "source-102,,Tea,item,2.50,0.40,Cafe\n"
+                         "source-103,00027,Tart,item,4.00,0.70,Cafe\n", encoding="utf-8")
+        (source / "archived-items.csv").write_text("item_key,name,price,cost,department\n", encoding="utf-8")
+        (source / "menu.csv").write_text("screen,item_key\nBrunch,source-101\nBrunch,source-102\nBrunch,source-103\n",
+                                         encoding="utf-8")
+        (source / "tables.csv").write_text("floor,table_name,seats,shape,x_px,y_px,width_px,height_px,source_table_reference\n"
+                                           "Dining,Patio 1,4,round,0,20,60,60,dining-01\n", encoding="utf-8")
+        invoke(RUNNER, "run", "--run-dir", workspace)
+        before_fields = {"products": "id,default_code,barcode", "pos-categories": "id,name", "floors": "id,name",
+                         "tables": "id,floor_id/id,table_number"}
+        plan = read_json(workspace / "output/import-plan.json")
+        self.assertEqual(plan["source"], {"profile": "normalized", "system": "Example POS"})
+        self.assertEqual(plan["source_errors"], [])
+        index = (workspace / "output/documentation-index.md").read_text(encoding="utf-8")
+        self.assertIn("https://docs.example.invalid/export", index)
+        self.assertNotIn("lightspeedhq.com", index)
+        self.assertEqual(read_dashboard(workspace)[1]["source"], plan["source"])
+        for stage in plan["stages"]:
+            (workspace / stage["before"]).write_text(before_fields[stage["key"]] + "\n", encoding="utf-8")
+            shutil.copyfile(workspace / stage["file"], workspace / stage["after"])
+        invoke(RUNNER, "run", "--run-dir", workspace)
+        plan = read_json(workspace / "output/import-plan.json")
+        self.assertTrue(all(stage["status"] == "verified" for stage in plan["stages"]))
+        product = next(stage for stage in plan["stages"] if stage["key"] == "products")
+        with (workspace / product["after"]).open(encoding="utf-8", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        self.assertEqual([row["default_code"] for row in rows], ["", "", "00027"])
+        self.assertEqual(len({row["id"] for row in rows}), 3)
+        self.assertEqual(rows[0]["taxes_id/id"], "demo.exception_tax")
+
+        items.write_text(items.read_text().replace("00027", "00028"), encoding="utf-8")
+        invoke(RUNNER, "run", "--run-dir", workspace)
+        report = read_json(workspace / "output/verification.json")["stages"]["products"]
+        self.assertEqual(report["differences"], [{"id": rows[2]["id"],
+                                                 "fields": [{"field": "default_code", "expected": "00028", "actual": "00027"}]}])
 
 
 if __name__ == "__main__":

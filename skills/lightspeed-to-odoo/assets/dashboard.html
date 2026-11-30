@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Lightspeed to Odoo migration</title>
+  <title>Restaurant POS to Odoo migration</title>
   <style>
     :root {
       color-scheme: light;
@@ -255,7 +255,7 @@
   <main class="shell">
     <div class="heading">
       <div>
-        <h1>Lightspeed to Odoo migration</h1>
+        <h1 id="migration-title">Restaurant POS to Odoo migration</h1>
         <p class="timestamp">Last updated <time id="updated"></time></p>
       </div>
       <button class="refresh" id="refresh" type="button"><span aria-hidden="true">↻</span> Refresh</button>
@@ -405,6 +405,7 @@
 
       document.title = data.name + ' · Odoo migration';
       byId('project-name').textContent = data.name;
+      byId('migration-title').textContent = data.source.system + ' to Odoo migration';
       const updated = byId('updated');
       updated.dateTime = data.updated_at;
       updated.textContent = new Date(data.updated_at).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});

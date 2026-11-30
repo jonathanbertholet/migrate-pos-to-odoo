@@ -1,5 +1,7 @@
 # Vendor documentation for this migration
 
+Source system · Lightspeed K-Series
+
 Target 20.0. The bundled reading list uses the Odoo 20.0 documentation and model sources.
 
 Open the relevant pages and save dated findings in `evidence/vendor-docs.md` before planning live work. Record the installed or planned modules, any tenant-specific differences, and the import or configuration route you verified.

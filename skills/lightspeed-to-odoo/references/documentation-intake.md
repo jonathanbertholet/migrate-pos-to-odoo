@@ -2,7 +2,7 @@
 
 Create the run folder and confirm the target’s actual release, hosting plan, company, localization and apps. In Odoo’s Apps list, search `pos_` for discoverable add-ons and inspect the installed/available state, including appointment, accounting, IoT and provider modules relevant to this site. Record the observed technical names when available. Distinguish modules already installed from those the migration needs.
 
-The runner prepares `output/documentation-index.md` before source validation. It always includes catalog transfer, restaurant POS, floors and taxes. Choose extra topics using `--modules` or `documentation.extra_modules` in `migration.json`.
+The runner prepares `output/documentation-index.md` before source validation. It always includes catalog transfer, restaurant POS, floors and taxes. The source profile selects applicable vendor links. For a new source, confirm its edition and read-only access options, then add the official source guides as `documentation.source_references` entries with `title` and `url`. Choose extra Odoo and equipment topics using `--modules` or `documentation.extra_modules` in `migration.json`.
 
 | Additional topics | Select when the site uses |
 | --- | --- |

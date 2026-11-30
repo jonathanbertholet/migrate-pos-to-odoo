@@ -1,6 +1,10 @@
 # Live migration and verification
 
-## Capture Lightspeed evidence
+## Capture source evidence
+
+For a source other than Lightspeed K-Series, follow the [source discovery and normalization checklist](source-discovery.md). The remaining Odoo setup and verification steps apply to the same normalized inputs.
+
+### Lightspeed K-Series
 
 - Confirm K-Series, the business location, active devices, and the menu and order profiles each device uses. If they differ, capture each separately. The generated catalog plan selects one POS menu. For a multi-menu site, keep one product identity per SKU and verify each register’s category visibility separately.
 - In Lightspeed Back Office, open **Menu → Item list → Export** and choose the Lightspeed format. Get archived rows separately and compare the SKU sets to the active file. If an export initiated from the Archived view repeats the active file, capture the archive rows from the authorized view or an approved export. Reconcile the archive count. [Lightspeed item export](https://k-series-support.lightspeedhq.com/hc/en-us/articles/1260804656109-Importing-and-exporting-items-in-bulk)

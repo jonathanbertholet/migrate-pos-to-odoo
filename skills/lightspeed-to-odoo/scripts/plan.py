@@ -80,7 +80,7 @@ def catalog_plan(config, items, placements):
     target = config["target"]
     source = config["source"]
     mapping = config["mapping"]
-    offer = {p.sku for p in placements}
+    offer = {p.item_key for p in placements}
     restrictions = []
     if not placements and not source["catalog_only"]:
         restrictions.append("Capture the selected POS menu or record that this run is catalog-only.")
@@ -93,20 +93,20 @@ def catalog_plan(config, items, placements):
     company = target["company_id"]
 
     manual = mapping["manual_prices"]
-    invalid = set(manual) - {sku for sku, item in items.items() if item.mode == "manual"}
+    invalid = set(manual) - {identity for identity, item in items.items() if item.mode == "manual"}
     if invalid:
-        raise MigrationError(f"Manual-price overrides must reference confirmed manual-price SKUs: {', '.join(sorted(invalid))}")
+        raise MigrationError(f"Manual-price overrides must reference confirmed manual-price item keys: {', '.join(sorted(invalid))}")
     visible = {
-        sku for sku, item in items.items()
+        identity for identity, item in items.items()
         if item.active and item.kind == "article"
-        and (item.mode != "manual" or sku in manual)
-        and (sku in offer or mapping["include_off_menu"])
+        and (item.mode != "manual" or identity in manual)
+        and (identity in offer or mapping["include_off_menu"])
         and not source["catalog_only"]
     }
     ordered, cycle, repeated = menu_order(placements, visible)
     if (cycle or repeated) and not mapping["accept_menu_order_difference"]:
         restrictions.append("Review the menu order conflict or repeated tiles before using one Odoo sequence.")
-    sequence = {sku: index * 10 for index, sku in enumerate(ordered, start=1)}
+    sequence = {identity: index * 10 for index, identity in enumerate(ordered, start=1)}
     screens = list(dict.fromkeys(p.screen for p in placements))
     routes = list(dict.fromkeys(mapping["routing_by_department"].values()))
     if any(not isinstance(route, str) or not route.strip() for route in routes):
@@ -122,46 +122,47 @@ def catalog_plan(config, items, placements):
     category_ids = {code: row["id"] for (code, _), row in zip(category_names, categories)}
     memberships = defaultdict(list)
     for p in placements:
-        memberships[p.sku].append(category_ids[f"menu:{p.screen}"])
+        memberships[p.item_key].append(category_ids[f"menu:{p.screen}"])
 
     unknown_tax = set()
-    taxes_by_sku = mapping["taxes_by_sku"]
-    unknown_skus = set(taxes_by_sku) - items.keys()
-    if unknown_skus:
-        raise MigrationError("Tax overrides reference unknown SKUs: " + ", ".join(sorted(unknown_skus)))
+    item_taxes = mapping["taxes_by_sku"]
+    unknown_items = set(item_taxes) - items.keys()
+    if unknown_items:
+        raise MigrationError("Tax overrides reference unknown item keys: " + ", ".join(sorted(unknown_items)))
     products = []
     normalized = []
     for item in items.values():
-        sku = item.sku
-        price = money(manual[sku], f"SKU {sku} manual price") if sku in manual else item.price
+        identity = item.item_key
+        price = money(manual[identity], f"Item {identity} manual price") if identity in manual else item.price
         # An open-price item without a target workflow stays out of the saleable register.
         price = Decimal(0) if price is None else price
-        tax_ids = taxes_by_sku.get(sku, mapping["taxes_by_department"].get(item.department))
+        tax_ids = item_taxes.get(identity, mapping["taxes_by_department"].get(item.department))
         if tax_ids is None:
             unknown_tax.add(item.department or "(blank department)")
             tax_ids = []
         if not isinstance(tax_ids, list):
-            raise MigrationError(f"Tax setting for SKU {sku!r} must be a list of External IDs")
-        categories_of_item = list(dict.fromkeys(memberships.get(sku, [])))
+            raise MigrationError(f"Tax setting for item {identity!r} must be a list of External IDs")
+        categories_of_item = list(dict.fromkeys(memberships.get(identity, [])))
         route = mapping["routing_by_department"].get(item.department)
-        if route and sku in visible:
+        if route and identity in visible:
             categories_of_item.append(category_ids[f"route:{route}"])
         record = {
-            "id": mapped_id(config, "product_ids", sku, "product"),
-            "name": item.name, "default_code": sku, "list_price": od_number(price),
+            "id": mapped_id(config, "product_ids", identity, "product"),
+            "name": item.name, "default_code": item.sku, "list_price": od_number(price),
             "standard_price": od_number(item.cost), "barcode": item.barcode,
             "active": str(item.active).lower(), "sale_ok": str(item.active and item.kind == "article").lower(),
-            "available_in_pos": str(sku in visible).lower(),
+            "available_in_pos": str(identity in visible).lower(),
             "company_id/id": company,
             "taxes_id/id": ",".join(checked_id(value, f"Tax for {item.department!r}") for value in tax_ids),
             "pos_categ_ids/id": ",".join(categories_of_item),
-            "pos_sequence": str(sequence.get(sku, (len(sequence) + len(products) + 1) * 10)),
+            "pos_sequence": str(sequence.get(identity, (len(sequence) + len(products) + 1) * 10)),
         }
         products.append(record)
         normalized.append({
-            **record, "source_department": item.department, "source_kind": item.kind,
+            **record, "source_item_key": identity, "source_department": item.department, "source_kind": item.kind,
             "source_price_mode": item.mode, "source_price": "" if item.price is None else od_number(item.price),
-            "source_parent_sku": item.parent_sku, "source_button": item.button,
+            "source_parent_sku": item.parent_sku, "source_parent_item_key": item.parent_item_key,
+            "source_button": item.button,
         })
     ensure_distinct_ids(products, "Products")
     duplicates = [code for code, count in Counter(p["barcode"] for p in products if p["barcode"]).items() if count > 1]
@@ -179,19 +180,20 @@ def catalog_plan(config, items, placements):
                             ("pos-categories",) if categories else (), tuple(restrictions)))
     menu = [
         {
-            "screen": p.screen, "position": p.position, "sku": p.sku,
-            "source_button": p.button or items[p.sku].button or items[p.sku].name,
-            "source_color": p.color, "source_style": p.style, "odoo_product": items[p.sku].name,
+            "screen": p.screen, "position": p.position, "sku": items[p.item_key].sku, "source_item_key": p.item_key,
+            "source_button": p.button or items[p.item_key].button or items[p.item_key].name,
+            "source_color": p.color, "source_style": p.style, "odoo_product": items[p.item_key].name,
             "odoo_category_id": category_ids[f"menu:{p.screen}"],
-            "available_in_pos": str(p.sku in visible).lower(),
+            "available_in_pos": str(p.item_key in visible).lower(),
         }
         for p in placements
     ]
     counts = {
         "active": sum(it.active for it in items.values()), "archived": sum(not it.active for it in items.values()),
         "screens": len(screens), "placements": len(placements), "menu_skus": len(offer),
-        "pos": len(visible), "pos_placements": sum(p.sku in visible for p in placements),
-        "manual_review": [it.sku for it in items.values() if it.active and it.mode == "manual" and it.sku not in manual],
+        "pos": len(visible), "pos_placements": sum(p.item_key in visible for p in placements),
+        "manual_review": [item.item_key for item in items.values()
+                          if item.active and item.mode == "manual" and item.item_key not in manual],
         "modifiers": sum(it.active and it.kind == "subitem" for it in items.values()),
         "combos": sum(it.active and it.kind == "combo" for it in items.values()),
         "menu_order_conflict": cycle or repeated,
@@ -210,7 +212,7 @@ def floor_plan(config, tables, previous):
     floor_ids = {row["name"]: row["id"] for row in floor_rows}
     ensure_distinct_ids(floor_rows, "Floors")
     for table in tables:
-        identity = json.dumps([table["floor"], table.get("lightspeed_table_reference") or table["table_name"]],
+        identity = json.dumps([table["floor"], table.get("source_table_reference") or table["table_name"]],
                               ensure_ascii=False, separators=(",", ":"))
         table["id"] = mapped_id(config, "table_ids", identity, "table")
     ensure_distinct_ids(tables, "Tables")

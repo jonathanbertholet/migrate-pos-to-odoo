@@ -1,5 +1,7 @@
 # Verify the migrated restaurant workflow
 
+Use the equivalent source record or report for each comparison. The Lightspeed-specific examples show what to look for when the source has similar configuration or reporting.
+
 ## Capture the effective source behavior
 
 - Record tax configuration and historical evidence separately for each service profile. Use the Lightspeed sales or VAT report by order profile and record its date range and which profiles actually appear. A configured online or takeaway profile with no sales in the report needs its own evidence before marking its effective VAT verified. For a tax-inclusive cart, compare rounding at the same grouping level as the source, including the subtotal per rate where applicable. [Lightspeed tax calculation](https://k-series-support.lightspeedhq.com/hc/en-us/articles/5533658022043-Understanding-taxes)

@@ -1,4 +1,4 @@
-"""Read the Lightspeed exports without changing the source files."""
+"""Read source POS exports without changing the original files."""
 
 import csv
 import re
@@ -11,6 +11,25 @@ from heapq import heapify, heappop, heappush
 
 class MigrationError(ValueError):
     """An input needs to be corrected before it can be used."""
+
+
+LIGHTSPEED = "lightspeed-k-series"
+SOURCE_PROFILES = (LIGHTSPEED, "normalized")
+
+
+def source_profile(settings):
+    profile = settings.get("profile", LIGHTSPEED)
+    if profile not in SOURCE_PROFILES:
+        raise MigrationError(f"source.profile: use one of {', '.join(SOURCE_PROFILES)}")
+    return profile
+
+
+def source_system(settings):
+    profile = source_profile(settings)
+    name = settings.get("system", "Lightspeed K-Series" if profile == LIGHTSPEED else "Source POS")
+    if not isinstance(name, str) or not name.strip() or len(name.splitlines()) != 1:
+        raise MigrationError("source.system: supply the source POS name on one line")
+    return name.strip()
 
 
 def key(value):
@@ -72,7 +91,7 @@ def unique_index(rows, field, context):
     return result
 
 
-def source_files(directory):
+def source_files(directory, profile=LIGHTSPEED):
     alternatives = {
         "active": ("active-items.csv", "01 Catalog/active-items-native.csv"),
         "archive": ("archived-items.csv", "01 Catalog/archived-items.csv"),
@@ -82,13 +101,15 @@ def source_files(directory):
         "notes": ("production-instructions.csv", "04 POS Configuration/production-instructions.csv"),
     }
     return {
-        name: next((directory / p for p in paths if (directory / p).is_file()), None)
+        name: next((directory / p for p in (paths if profile == LIGHTSPEED else paths[:1])
+                    if (directory / p).is_file()), None)
         for name, paths in alternatives.items()
     }
 
 
 ITEM_COLUMNS = {
     "sku": ("Internal Reference",),
+    "item_key": ("Source Item ID", "Source Item Reference"),
     "name": ("Nom", "Item Name", "Product Name"),
     "type": ("Item Type", "item_type"),
     "price": ("Prix par défaut", "Default Price", "default_price_eur", "default_price"),
@@ -97,6 +118,7 @@ ITEM_COLUMNS = {
     "barcode": ("Code-barres",),
     "price_mode": ("Price Mode", "Pricing Mode", "Mode de prix", "Type de prix", "Price Type"),
     "parent_sku": ("SKU parent",),
+    "parent_item_key": ("Parent Item Key",),
     "button": ("Nom du bouton", "pos_button_name", "Button Name"),
 }
 MENU_COLUMNS = {
@@ -104,6 +126,7 @@ MENU_COLUMNS = {
     "screen": ("Ecran", "Screens", "Screen Name", "Main Screen"),
     "position": ("screen_position", "Order", "Sequence"),
     "sku": (),
+    "item_key": ITEM_COLUMNS["item_key"],
     "button": ("product_button_name", "Button Name", "Nom du bouton"),
     "color": ("button_color", "Button Color", "Couleur du bouton"),
     "style": ("button_style", "Button Style", "Style du bouton"),
@@ -127,8 +150,13 @@ def price_mode(value):
     return PRICE_TYPES.get(key(value), "unknown") if value else ""
 
 
+def item_key(row):
+    return row.get("item_key") or row.get("sku", "")
+
+
 @dataclass(frozen=True)
 class Item:
+    item_key: str
     sku: str
     name: str
     department: str
@@ -139,6 +167,7 @@ class Item:
     cost: Decimal
     barcode: str
     parent_sku: str
+    parent_item_key: str
     button: str
 
 
@@ -146,7 +175,7 @@ class Item:
 class Placement:
     screen: str
     position: int
-    sku: str
+    item_key: str
     button: str
     color: str
     style: str
@@ -154,7 +183,7 @@ class Placement:
 
 
 def read_menu(path, selected):
-    rows = list(csv_rows(path, MENU_COLUMNS, ("screen", "sku")))
+    rows = list(csv_rows(path, MENU_COLUMNS, ("screen",)))
     if not rows:
         raise MigrationError(f"{path.name}: menu has no placement rows")
     menus = {row.get("menu", "") for row in rows}
@@ -169,16 +198,16 @@ def read_menu(path, selected):
     for row in rows:
         if selected and menus != {""} and row.get("menu", "") != selected:
             continue
-        screen, sku = row["screen"], row["sku"]
-        if not screen or not sku:
-            raise MigrationError(f"{path.name}: a menu placement has no screen or SKU")
+        screen, identity = row["screen"], item_key(row)
+        if not screen or not identity:
+            raise MigrationError(f"{path.name}: a menu placement needs a screen and item_key or SKU")
         screens.setdefault(screen, len(screens))
         positions[screen] += 1
         position = integer(row["position"], f"{screen} position", 1) if row.get("position") else positions[screen]
         if (screen, position) in used:
             raise MigrationError(f"{path.name}: duplicate position {position} in {screen!r}")
         used.add((screen, position))
-        placements.append(Placement(screen, position, sku, row.get("button", ""), row.get("color", ""),
+        placements.append(Placement(screen, position, identity, row.get("button", ""), row.get("color", ""),
                                     row.get("style", ""), price_mode(row.get("price_mode", ""))))
     return sorted(placements, key=lambda item: (screens[item.screen], item.position))
 
@@ -187,13 +216,14 @@ def read_item_settings(path):
     if not path:
         return {}
     modes = {}
-    for row in csv_rows(path, {"sku": (), "setting": (), "value": ()}, ("sku", "setting", "value")):
+    columns = {"sku": (), "item_key": ITEM_COLUMNS["item_key"], "setting": (), "value": ()}
+    for row in csv_rows(path, columns, ("setting", "value")):
         if key(row["setting"]) in {"pricemode", "pricetype", "modedeprix", "typedeprix"}:
-            sku = row["sku"]
+            identity = item_key(row)
             value = price_mode(row["value"])
-            if not sku or (sku in modes and modes[sku] != value):
-                raise MigrationError(f"{path.name}: missing SKU or conflicting price modes for {sku!r}")
-            modes[sku] = value
+            if not identity or (identity in modes and modes[identity] != value):
+                raise MigrationError(f"{path.name}: missing item key or conflicting price modes for {identity!r}")
+            modes[identity] = value
     return modes
 
 
@@ -205,62 +235,66 @@ def read_items(files, placements, include_archive):
     modes = read_item_settings(files["settings"])
     for placement in placements:
         if placement.mode:
-            if placement.sku in modes and modes[placement.sku] != placement.mode:
-                raise MigrationError(f"Conflicting price modes for SKU {placement.sku!r}")
-            modes[placement.sku] = placement.mode
+            identity = placement.item_key
+            if identity in modes and modes[identity] != placement.mode:
+                raise MigrationError(f"Conflicting price modes for item {identity!r}")
+            modes[identity] = placement.mode
     result = {}
+    skus = set()
     for kind in ("active", "archive"):
         if kind == "archive" and not include_archive:
             continue
         file = files[kind]
         active = kind == "active"
-        required = ("sku", "name", "department", "price", "cost", "type") if active else (
-            "sku", "name", "department", "price", "cost"
-        )
+        required = ("name", "department", "price", "cost", "type") if active else ("name", "department", "price", "cost")
         for row in csv_rows(file, ITEM_COLUMNS, required):
-            sku = row["sku"]
-            if not sku or sku in result:
-                raise MigrationError(f"{file.name}: missing or duplicate SKU {sku!r} across the catalog. Check archive coverage.")
+            identity, sku = item_key(row), row.get("sku", "")
+            if not identity or identity in result:
+                raise MigrationError(f"{file.name}: missing or duplicate item key {identity!r} across the catalog. Check archive coverage.")
+            if sku and sku in skus:
+                raise MigrationError(f"{file.name}: SKU {sku!r} is assigned to multiple item keys. Confirm the intended internal references.")
+            if sku:
+                skus.add(sku)
             if not row["name"]:
-                raise MigrationError(f"{file.name}: SKU {sku!r} has no name")
+                raise MigrationError(f"{file.name}: item {identity!r} has no name")
             item_type = ITEM_TYPES.get(key(row.get("type", "")), "")
             if not item_type and active:
-                raise MigrationError(f"{file.name}: unknown active item type {row.get('type')!r} for SKU {sku!r}")
+                raise MigrationError(f"{file.name}: unknown active item type {row.get('type')!r} for item {identity!r}")
             exported_mode = price_mode(row.get("price_mode", ""))
-            enriched_mode = modes.get(sku, "") if active else ""
+            enriched_mode = modes.get(identity, "") if active else ""
             if exported_mode and enriched_mode and exported_mode != enriched_mode:
-                raise MigrationError(f"Conflicting price modes for SKU {sku!r}")
+                raise MigrationError(f"Conflicting price modes for item {identity!r}")
             mode = exported_mode or enriched_mode or ("fixed" if row["price"] else "unknown")
             if mode == "unknown":
-                raise MigrationError(f"{file.name}: confirm the price mode for SKU {sku!r}")
-            price = money(row["price"], f"SKU {sku} price") if row["price"] else (
+                raise MigrationError(f"{file.name}: confirm the price mode for item {identity!r}")
+            price = money(row["price"], f"Item {identity} price") if row["price"] else (
                 Decimal(0) if mode == "none" else None
             )
             if price is None and mode == "fixed":
-                raise MigrationError(f"{file.name}: fixed-price SKU {sku!r} has no price")
+                raise MigrationError(f"{file.name}: fixed-price item {identity!r} has no price")
             if mode == "none" and price:
-                raise MigrationError(f"{file.name}: no-price SKU {sku!r} also has a nonzero price")
-            cost = money(row["cost"], f"SKU {sku} cost") if row["cost"] else Decimal(0)
-            result[sku] = Item(sku, row["name"], row["department"], item_type or "archived", active,
-                               mode, price, cost, row.get("barcode", ""), row.get("parent_sku", ""),
+                raise MigrationError(f"{file.name}: no-price item {identity!r} also has a nonzero price")
+            cost = money(row["cost"], f"Item {identity} cost") if row["cost"] else Decimal(0)
+            result[identity] = Item(identity, sku, row["name"], row["department"], item_type or "archived", active,
+                               mode, price, cost, row.get("barcode", ""), row.get("parent_sku", ""), row.get("parent_item_key", ""),
                                row.get("button", ""))
     if not any(item.active for item in result.values()):
         raise MigrationError("There are no active items in the catalog")
-    missing = sorted({p.sku for p in placements if p.sku not in result or not result[p.sku].active})
+    missing = sorted({p.item_key for p in placements if p.item_key not in result or not result[p.item_key].active})
     if missing:
-        raise MigrationError(f"The menu references missing or archived SKUs: {', '.join(missing)}")
+        raise MigrationError(f"The menu references missing or archived item keys: {', '.join(missing)}")
     return result
 
 
 def menu_order(placements, saleable):
     """Solve the shared Odoo sequence against each source screen's order."""
-    first = {sku: pos for pos, sku in enumerate(dict.fromkeys(
-        p.sku for p in placements if p.sku in saleable
+    first = {identity: pos for pos, identity in enumerate(dict.fromkeys(
+        p.item_key for p in placements if p.item_key in saleable
     ))}
     screens = defaultdict(list)
     for placement in placements:
-        if placement.sku in first:
-            screens[placement.screen].append(placement.sku)
+        if placement.item_key in first:
+            screens[placement.screen].append(placement.item_key)
     after = defaultdict(set)
     indegree = dict.fromkeys(first, 0)
     repeated = False
@@ -294,7 +328,7 @@ TABLE_COLUMNS = {
     "y_px": ("Y",),
     "width_px": ("Width",),
     "height_px": ("Height",),
-    "lightspeed_table_reference": ("Source ID", "Table Reference"),
+    "source_table_reference": ("Source ID", "Table Reference", "lightspeed_table_reference"),
 }
 
 

@@ -332,7 +332,7 @@
         return group;
       }
 
-      function makeTask(item) {
+      function makeTask(item, statuses) {
         const row = makeElement('li', 'task');
         const details = makeElement('details');
         details.id = 'task-' + item.id;
@@ -342,7 +342,7 @@
         const completed = item.steps.filter(step => step.status === 'verified' || step.status === 'excluded');
         const open = item.steps.filter(step => !completed.includes(step));
         const badges = makeElement('span', 'task-states');
-        badges.append(badge(item.status));
+        for (const status of statuses) badges.append(badge(status));
         header.append(arrow, makeElement('span', 'task-title', item.title), badges,
           makeElement('span', 'task-tally', completed.length + ' resolved · ' + open.length + ' open'));
         const steps = makeElement('div', 'task-steps');
@@ -364,7 +364,7 @@
         for (const group of groups) {
           let groupShown = 0;
           for (const task of group.items) {
-            const matches = group.view === activeView && (!activeStatus || task.status === activeStatus)
+            const matches = group.view === activeView && (!activeStatus || task.statuses.has(activeStatus))
               && task.searchText.includes(query);
             task.row.hidden = !matches;
             groupShown += Number(matches);
@@ -373,7 +373,7 @@
           shown += groupShown;
         }
         for (const [status, {button, count}] of counts) {
-          count.textContent = String(items.filter(task => task.status === status).length);
+          count.textContent = String(items.filter(task => task.statuses.has(status)).length);
           button.setAttribute('aria-pressed', String(status === activeStatus));
         }
         byId('empty').hidden = shown > 0;
@@ -420,9 +420,11 @@
         list.setAttribute('role', 'list');
         const items = [];
         for (const item of data.items.filter(item => item.section === id)) {
-          const {row, details} = makeTask(item);
+          const statuses = new Set([item.status]);
+          if (item.status !== 'excluded' && item.steps.some(step => step.status === 'ready')) statuses.add('ready');
+          const {row, details} = makeTask(item, statuses);
           const text = [title, item.title, ...item.steps.map(step => step.text)].join(' ');
-          items.push({row, status: item.status, searchText: normalize(text)});
+          items.push({row, statuses, searchText: normalize(text)});
           tasksById.set(details.id, {details, view});
           list.append(row);
         }

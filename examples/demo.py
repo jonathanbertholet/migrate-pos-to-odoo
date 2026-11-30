@@ -105,6 +105,8 @@ def build_demo(root):
         "--summary", "The site needs to confirm the printer address and physical output.")
     run(root, "record", "--task", "printers", "--check", "routes", "--status", "verified",
         "--summary", "Matched the two printer routes in the simulated readback.", "--evidence", "evidence/printer-routing.md")
+    run(root, "record", "--task", "printers", "--check", "receipt", "--status", "ready",
+        "--summary", "Compare the saved receipt template with the source preview in Odoo.")
     run(root, "record", "--task", "printers", "--check", "output", "--status", "waiting",
         "--summary", "Check the kitchen ticket on the deployed printer after pairing.")
     run(root, "record", "--task", "appointments", "--status", "discussion",

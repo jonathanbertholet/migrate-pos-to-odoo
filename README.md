@@ -18,7 +18,7 @@ Use the same run folder to resume. For a plan-only pass, say so in the invocatio
 
 ## Progress dashboard
 
-The runner creates a self-contained `migration-progress.html` based on the migration dashboard layout. **Migration progress** shows filterable status counts and expandable checks with evidence. **Materials setup & requirements** tracks physical equipment, site dependencies and new hardware issues. Refresh the page after the run saves an update.
+The runner creates a self-contained `migration-progress.html` based on the migration dashboard layout. **Migration progress** shows filterable status counts and expandable checks with evidence. **Ready now** also surfaces actionable substeps inside open tasks. **Materials setup & requirements** tracks physical equipment, site dependencies and new hardware issues. Refresh the page after the run saves an update.
 
 The repository includes a [generated example dashboard](examples/demo-report/migration-progress.html) for a fictional restaurant. Open the HTML from a clone to use its filters, tabs and local evidence links. To regenerate the example in a separate folder, run:
 
@@ -38,6 +38,8 @@ python3 -B examples/demo.py --run-dir runs/demo
 | Set up ePOS, IoT, receipts, kitchen routing and drawers | [Printers and preparation](docs/06-printers-and-preparation.md) |
 | Set up terminal providers, Viva.com, callbacks and fiscal dependencies | [Payments and fiscal](docs/07-payments-and-fiscal.md) |
 | Resolve differences and hand off the site | [Verification and cutover](docs/08-verify-and-cutover.md) |
+
+Use the [operational parity checks](skills/lightspeed-to-odoo/references/operational-parity.md) for restaurant edge cases and the [production and equipment handoff](skills/lightspeed-to-odoo/references/site-handoff.md) for activation, reuse and commissioning decisions. Both ship with the installed skill.
 
 Use Python 3.10 or newer on macOS or Linux for the local runner. Run `python3 -B -m unittest discover -s tests` to verify the synthetic workflow, versioned documentation, dashboard generation, and readback checks.
 

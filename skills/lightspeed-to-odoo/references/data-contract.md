@@ -45,7 +45,7 @@ Use `id` for the record’s External ID. Verify the scope includes every expecte
 
 ## Progress and evidence
 
-The script rebuilds `migration-progress.html`, `output/documentation-index.md`, `output/import-plan.json` and `output/verification.json` for both `run` and `record`. The HTML opens locally without a server. Refresh the page after the script saves an update. Each task expands to show resolved and open substeps. Equipment tasks appear in **Materials setup & requirements**. Share the whole run directory with authorized collaborators if they need the linked evidence.
+The script rebuilds `migration-progress.html`, `output/documentation-index.md`, `output/import-plan.json` and `output/verification.json` for both `run` and `record`. The HTML opens locally without a server. Refresh the page after the script saves an update. Each task expands to show resolved and open substeps. **Ready now** includes actionable substeps of tasks that are still waiting or in progress. Equipment tasks appear in **Materials setup & requirements**. Share the whole run directory with authorized collaborators if they need the linked evidence.
 
 ```sh
 python3 "$SKILL_DIR/scripts/migrate.py" record --run-dir "$RUN_DIR" \

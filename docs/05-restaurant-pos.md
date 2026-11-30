@@ -31,4 +31,6 @@
 
 Inspect relationships before archiving unused sample products, categories, attributes, floors or appointment resources. Keep a before readback of any adopted or archived record. Compare the active register and booking resources after cleanup.
 
+Verify the staff calendar's default duration independently of the public booking type. The **Tables → Booking** calendar cell can preselect the table, and the end-time picker has its own **Apply** action. Also check how the combined staff notes and the separate guest questions appear. Use the same evidence pass to review the intended header logo, the confirmation page and individual email templates. [Receipt and booking checks](../skills/lightspeed-to-odoo/references/operational-parity.md#check-receipts-bookings-and-messages)
+
 If preparing representative margin evidence, compare a Lightspeed product-mix line with Odoo using the same quantity, tax-exclusive sales amount and total recorded cost. State the source report period and any unit or rounding assumptions. Use the money and costs actually recorded rather than an estimated recipe margin. [Odoo POS reporting model](https://github.com/odoo/odoo/blob/20.0/addons/point_of_sale/report/pos_order_report.py)

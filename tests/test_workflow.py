@@ -45,9 +45,10 @@ class WorkflowTest(unittest.TestCase):
         self.assertNotIn("__MIGRATION_DATA__", html)
         by_id = {item["id"]: item for item in data["items"]}
         self.assertEqual(by_id["documentation"]["status"], "verified")
+        self.assertEqual(by_id["production-access"]["section"], "planning")
         printer = by_id["printers"]
         self.assertEqual((printer["section"], printer["status"]), ("equipment", "waiting"))
-        self.assertIn("verified", {step["status"] for step in printer["steps"]})
+        self.assertEqual({step["status"] for step in printer["steps"]}, {"verified", "ready", "waiting"})
         for entry in data["links"] + [step for item in data["items"] for step in item["steps"] if "link" in step]:
             path = (self.demo / entry["link"]).resolve()
             self.assertTrue(path.is_relative_to(self.demo) and path.is_file(), path)
@@ -67,7 +68,7 @@ class WorkflowTest(unittest.TestCase):
     def test_documentation_before_export_and_escaped_name(self):
         workspace = self.root / "bootstrap"
         name = "Test </script><script>bad()</script>"
-        invoke(RUNNER, "run", "--run-dir", workspace, "--name", name, "--modules", "printers,appointments")
+        invoke(RUNNER, "run", "--run-dir", workspace, "--name", name, "--modules", "printers,appointments,fiscal-belgium")
         html, data = read_dashboard(workspace)
         self.assertEqual(data["name"], name)
         self.assertNotIn(name, html)
@@ -76,6 +77,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertIn("epos_printers.html", index)
         self.assertIn("appointments.html", index)
         self.assertNotIn("viva_com.html", index)
+        self.assertIn("systemes-certifies/sce-2-0", index)
 
     def test_unsupported_release_blocks_import_and_odoo_20_guidance(self):
         workspace = self.root / "older"

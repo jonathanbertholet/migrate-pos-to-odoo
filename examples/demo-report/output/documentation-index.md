@@ -10,7 +10,7 @@ Which exports include the active and archived catalog, menu positions and price 
 
 - [Lightspeed · Item exports](https://k-series-support.lightspeedhq.com/hc/en-us/articles/1260804656109-Importing-and-exporting-items-in-bulk)
 - [Lightspeed · Menu exports](https://k-series-support.lightspeedhq.com/hc/en-us/articles/1260804605430-Importing-and-exporting-menus)
-- [Lightspeed · API authorization](https://api-portal.lsk.lightspeed.app/quick-start/authentication/v1-authentication/v1-authorization-overview)
+- [Lightspeed · K-Series API client authentication versions](https://api-portal.lsk.lightspeed.app/quick-start/authentication/migration-guides/v2-migration-faq)
 - [Odoo · Import and export data](https://www.odoo.com/documentation/20.0/applications/general/export_import_data.html)
 - [Odoo · External JSON-2 API](https://www.odoo.com/documentation/20.0/developer/reference/external_api.html)
 
@@ -21,6 +21,7 @@ Which devices use each register and menu? How do dine-in, takeaway, shared order
 - [Lightspeed · POS configurations](https://k-series-support.lightspeedhq.com/hc/en-us/articles/1260804606610-Managing-and-understanding-POS-configurations)
 - [Lightspeed · Order profiles](https://k-series-support.lightspeedhq.com/hc/en-us/articles/1260804657389-About-order-profiles)
 - [Odoo · Restaurant features](https://www.odoo.com/documentation/20.0/applications/sales/point_of_sale/restaurant.html)
+- [Odoo · Product attributes and variant creation](https://www.odoo.com/documentation/20.0/applications/sales/sales/products_prices/products/variants.html)
 
 ## Floor plans and tables
 
@@ -35,6 +36,7 @@ Which floor, label, capacity, shape and layout values can be extracted, imported
 Are source prices tax-inclusive? Which target taxes and fiscal positions handle each service profile and SKU exception?
 
 - [Lightspeed · Tax settings](https://k-series-support.lightspeedhq.com/hc/en-us/articles/4416571901211-Managing-tax-settings)
+- [Lightspeed · Tax calculation and rounding](https://k-series-support.lightspeedhq.com/hc/en-us/articles/5533658022043-Understanding-taxes)
 - [Odoo · Taxes](https://www.odoo.com/documentation/20.0/applications/finance/accounting/taxes.html)
 - [Odoo · Fiscal positions](https://www.odoo.com/documentation/20.0/applications/finance/accounting/taxes/fiscal_positions.html)
 
@@ -60,6 +62,7 @@ Which printer variant and transport are supported? How will receipt and preparat
 What provider and model are approved, and what merchant provisioning, journal and register assignment are required?
 
 - [Odoo · Payment terminal setup and providers](https://www.odoo.com/documentation/20.0/applications/sales/point_of_sale/payment_methods/terminals.html)
+- [Lightspeed · Standalone payments](https://k-series-support.lightspeedhq.com/hc/en-us/articles/5028210082715-Standalone-payments)
 
 ## Viva.com
 
@@ -75,3 +78,4 @@ How are availability and capacity calculated, and what confirmation, cancellatio
 
 - [Odoo · Appointments](https://www.odoo.com/documentation/20.0/applications/productivity/appointments.html)
 - [Odoo · Restaurant booking](https://www.odoo.com/documentation/20.0/applications/sales/point_of_sale/restaurant.html)
+- [Odoo · Email templates](https://www.odoo.com/documentation/20.0/applications/general/email_communication/email_template.html)

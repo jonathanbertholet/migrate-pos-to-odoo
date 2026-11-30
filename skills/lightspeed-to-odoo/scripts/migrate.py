@@ -24,13 +24,15 @@ SECTIONS = {
     "configuration": "Site configuration", "equipment": "Equipment and connections",
 }
 STATUSES = {
-    "verified": "Verified", "ready": "Ready", "in_progress": "In progress",
+    "verified": "Verified", "ready": "Ready now", "in_progress": "In progress",
     "waiting": "Waiting", "discussion": "For discussion", "pending": "Pending",
     "excluded": "Out of scope",
 }
 LIVE_TASKS = {
     "documentation": ("Review vendor documentation", "planning",
                       "Confirm the installed and planned modules, read their official guides, and record the migration decisions."),
+    "production-access": ("Production database access", "planning",
+                          "Confirm activation of the existing database, any trial expiry, and coverage of the required apps."),
     "target": ("Odoo company and register", "configuration",
                "Confirm target version, company, restaurant mode, register assignment and active session constraints."),
     "menu": ("Live menu and availability", "configuration",

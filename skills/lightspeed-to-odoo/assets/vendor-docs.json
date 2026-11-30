@@ -5,7 +5,7 @@
     "sources": [
       ["Lightspeed", "Item exports", "https://k-series-support.lightspeedhq.com/hc/en-us/articles/1260804656109-Importing-and-exporting-items-in-bulk"],
       ["Lightspeed", "Menu exports", "https://k-series-support.lightspeedhq.com/hc/en-us/articles/1260804605430-Importing-and-exporting-menus"],
-      ["Lightspeed", "API authorization", "https://api-portal.lsk.lightspeed.app/quick-start/authentication/v1-authentication/v1-authorization-overview"],
+      ["Lightspeed", "K-Series API client authentication versions", "https://api-portal.lsk.lightspeed.app/quick-start/authentication/migration-guides/v2-migration-faq"],
       ["Odoo", "Import and export data", "https://www.odoo.com/documentation/20.0/applications/general/export_import_data.html"],
       ["Odoo", "External JSON-2 API", "https://www.odoo.com/documentation/20.0/developer/reference/external_api.html"]
     ]
@@ -16,7 +16,8 @@
     "sources": [
       ["Lightspeed", "POS configurations", "https://k-series-support.lightspeedhq.com/hc/en-us/articles/1260804606610-Managing-and-understanding-POS-configurations"],
       ["Lightspeed", "Order profiles", "https://k-series-support.lightspeedhq.com/hc/en-us/articles/1260804657389-About-order-profiles"],
-      ["Odoo", "Restaurant features", "https://www.odoo.com/documentation/20.0/applications/sales/point_of_sale/restaurant.html"]
+      ["Odoo", "Restaurant features", "https://www.odoo.com/documentation/20.0/applications/sales/point_of_sale/restaurant.html"],
+      ["Odoo", "Product attributes and variant creation", "https://www.odoo.com/documentation/20.0/applications/sales/sales/products_prices/products/variants.html"]
     ]
   },
   "floors": {
@@ -33,6 +34,7 @@
     "questions": "Are source prices tax-inclusive? Which target taxes and fiscal positions handle each service profile and SKU exception?",
     "sources": [
       ["Lightspeed", "Tax settings", "https://k-series-support.lightspeedhq.com/hc/en-us/articles/4416571901211-Managing-tax-settings"],
+      ["Lightspeed", "Tax calculation and rounding", "https://k-series-support.lightspeedhq.com/hc/en-us/articles/5533658022043-Understanding-taxes"],
       ["Odoo", "Taxes", "https://www.odoo.com/documentation/20.0/applications/finance/accounting/taxes.html"],
       ["Odoo", "Fiscal positions", "https://www.odoo.com/documentation/20.0/applications/finance/accounting/taxes/fiscal_positions.html"]
     ]
@@ -68,7 +70,8 @@
     "title": "Payment methods and terminals",
     "questions": "What provider and model are approved, and what merchant provisioning, journal and register assignment are required?",
     "sources": [
-      ["Odoo", "Payment terminal setup and providers", "https://www.odoo.com/documentation/20.0/applications/sales/point_of_sale/payment_methods/terminals.html"]
+      ["Odoo", "Payment terminal setup and providers", "https://www.odoo.com/documentation/20.0/applications/sales/point_of_sale/payment_methods/terminals.html"],
+      ["Lightspeed", "Standalone payments", "https://k-series-support.lightspeedhq.com/hc/en-us/articles/5028210082715-Standalone-payments"]
     ]
   },
   "viva": {
@@ -100,7 +103,8 @@
     "questions": "How are availability and capacity calculated, and what confirmation, cancellation and reminder messages should the guest see?",
     "sources": [
       ["Odoo", "Appointments", "https://www.odoo.com/documentation/20.0/applications/productivity/appointments.html"],
-      ["Odoo", "Restaurant booking", "https://www.odoo.com/documentation/20.0/applications/sales/point_of_sale/restaurant.html"]
+      ["Odoo", "Restaurant booking", "https://www.odoo.com/documentation/20.0/applications/sales/point_of_sale/restaurant.html"],
+      ["Odoo", "Email templates", "https://www.odoo.com/documentation/20.0/applications/general/email_communication/email_template.html"]
     ]
   },
   "reporting": {
@@ -122,6 +126,15 @@
     "questions": "What country, company, installation type and fiscal requirements apply? Read the version-specific localization and the official authority's current register guidance for this site.",
     "sources": [
       ["Odoo", "Country localizations", "https://www.odoo.com/documentation/20.0/applications/finance/fiscal_localizations.html"]
+    ]
+  },
+  "fiscal-belgium": {
+    "title": "Belgian SCE/GKS",
+    "questions": "What registration applies to the establishment? Which exact POS release, fiscal module model and firmware are certified and supported together on this database?",
+    "sources": [
+      ["SPF Finances", "SCE 2.0 guidance", "https://www.systemedecaisseenregistreuse.be/fr/sce-20-0"],
+      ["SPF Finances", "Certified POS and fiscal modules", "https://www.systemedecaisseenregistreuse.be/fr/systemes-certifies/sce-2-0"],
+      ["Odoo", "Belgian fiscal localization (Dutch)", "https://www.odoo.com/documentation/20.0/nl/applications/finance/fiscal_localizations/belgium.html"]
     ]
   }
 }

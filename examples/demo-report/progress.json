@@ -23,6 +23,12 @@
         "evidence": "evidence/printer-routing.md"
       },
       {
+        "id": "receipt",
+        "status": "ready",
+        "summary": "Compare the saved receipt template with the source preview in Odoo.",
+        "evidence": ""
+      },
+      {
         "id": "output",
         "status": "waiting",
         "summary": "Check the kitchen ticket on the deployed printer after pairing.",

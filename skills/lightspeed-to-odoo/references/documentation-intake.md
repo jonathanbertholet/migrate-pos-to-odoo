@@ -10,6 +10,7 @@ The runner prepares `output/documentation-index.md` before source validation. It
 | `payments`, `viva` | Integrated payment terminals or the Viva.com integration |
 | `appointments`, `self-order` | Table reservations, QR menus or customer ordering |
 | `staff`, `loyalty`, `reporting`, `fiscal` | Staff roles, loyalty and gift cards, margin checks or localized fiscal requirements |
+| `fiscal-belgium` | Belgian SCE/GKS registration, POS and FDM certification and pairing |
 
 Open the official documents for the confirmed version and selected modules. Read the relevant pages and capture the details that change this restaurant’s workflow. Use the exact version where available and check the target’s UI or schema when a release, localization, plan, or installed add-on changes a path or field. For a provider or localization outside the bundled topics, consult the official vendor or authority before configuring it.
 

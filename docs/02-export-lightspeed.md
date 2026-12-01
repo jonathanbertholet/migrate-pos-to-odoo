@@ -1,5 +1,7 @@
 # Export Lightspeed K-Series read-only
 
+Select `--source-profile lightspeed-k-series` for this layout. A new run can also recognize the existing nested K-Series export folders when given their parent directory with `--source`.
+
 ## Prepare a dated snapshot
 
 Select the source location in Back Office. Note the local timestamp, business location, data visibility, and active register configuration for each device. Use reads, exports and screenshots. Do not import into Lightspeed, archive or change existing records, reload device configurations or alter menus during the migration. Keep the original downloaded files and store normalized copies separately. Treat exports of customers, staff, transactions, balance details and device identifiers as private run evidence.
@@ -28,8 +30,8 @@ Where the Back Office only has a view, record its navigation, date, row count an
 
 ## Stage the input
 
-Use `active-items.csv`, `archived-items.csv`, `menu.csv`, optionally `item-settings.csv`, `tables.csv` and `production-instructions.csv`. Put them under the run’s `source/` or point `--source` at the prepared directory. See [columns and aliases](../skills/lightspeed-to-odoo/references/data-contract.md). Keep the captured operational settings in `evidence/source/` and link them from the corresponding dashboard tasks.
+Use `active-items.csv`, `archived-items.csv`, `menu.csv`, optionally `item-settings.csv`, `tables.csv` and `production-instructions.csv`. Put them under the run’s `source/` or point `--source` at the prepared directory. See [columns and aliases](../references/data-contract.md). Keep the captured operational settings in `evidence/source/` and link them from the corresponding dashboard tasks.
 
 Compare source totals for active and archived SKUs, screens and placements, unique saleable items, and floors, tables and seats. Resolve unknown item types, prices, conflicting barcodes, or menu SKUs that are missing or archived. If data is intentionally excluded, record which records and why. Prepare a fresh delta snapshot before cutover when the business has changed since the original capture.
 
-When a conditional setting remains unknown, follow the evidence for the actual service flow. Use closed receipts for modifier combinations, the VAT report by order profile for effective taxes, and register activation plus report usage for discounts and gift cards. Record the source screen limitation for off-menu search or legacy fiscal hardware until someone can check the deployed device. [Effective source behavior](../skills/lightspeed-to-odoo/references/operational-parity.md#capture-the-effective-source-behavior)
+When a conditional setting remains unknown, follow the evidence for the actual service flow. Use closed receipts for modifier combinations, the VAT report by order profile for effective taxes, and register activation plus report usage for discounts and gift cards. Record the source screen limitation for off-menu search or legacy fiscal hardware until someone can check the deployed device. [Effective source behavior](../references/operational-parity.md#capture-the-effective-source-behavior)

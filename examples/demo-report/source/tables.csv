@@ -1,4 +1,4 @@
-floor,table_name,seats,shape,x_px,y_px,width_px,height_px,lightspeed_table_reference
+floor,table_name,seats,shape,x_px,y_px,width_px,height_px,source_table_reference
 Dining Room,1,2,square,80,48,72,72,demo-room-1
 Dining Room,2,4,rectangle,192,48,104,72,demo-room-2
 Patio,P1,2,round,80,48,72,72,demo-patio-1

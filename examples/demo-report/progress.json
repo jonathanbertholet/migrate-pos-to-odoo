@@ -2,7 +2,7 @@
   "documentation": {
     "title": "Review vendor documentation",
     "section": "planning",
-    "revision": "bdb48f41e7274865",
+    "revision": "52c6f5a5a54659de",
     "status": "verified",
     "summary": "Example module profile selected and decisions recorded.",
     "evidence": "evidence/vendor-docs.md",
@@ -11,7 +11,7 @@
   "printers": {
     "title": "Receipt, kitchen and bar printers",
     "section": "equipment",
-    "revision": "bdb48f41e7274865",
+    "revision": "52c6f5a5a54659de",
     "status": "waiting",
     "summary": "The site needs to confirm the printer address and physical output.",
     "evidence": "",
@@ -39,7 +39,7 @@
   "appointments": {
     "title": "Reservations and communications",
     "section": "configuration",
-    "revision": "bdb48f41e7274865",
+    "revision": "52c6f5a5a54659de",
     "status": "discussion",
     "summary": "Confirm whether the patio should accept public bookings.",
     "evidence": "",

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Restaurant POS to Odoo"
-  short_description: "Run a restaurant POS migration to Odoo"
-  default_prompt: "Use $lightspeed-to-odoo to migrate Lightspeed or another restaurant POS to Odoo and track verification."

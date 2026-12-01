@@ -1,6 +1,6 @@
 # Migration workspace and files
 
-The helper runs locally. It validates source CSVs, prepares native uploads, compares target exports and renders the dashboard. Use the live workflow to obtain the exports, apply the imports and verify the restaurant configuration. The run directory contains private merchant data. The shareable skill contains only code and guidance.
+The helper runs locally. It validates source CSVs, prepares native uploads, compares target exports and renders the dashboard. Use the live workflow to obtain the exports, apply the imports and verify the restaurant configuration. Keep run directories containing merchant data in approved workspaces.
 
 ## Source snapshots
 
@@ -24,7 +24,7 @@ The normalized profile takes the flat file names. The Lightspeed K-Series profil
 The first run creates `migration.json` and `output/documentation-index.md`. Fill the configuration with observed settings before the first target inventory. It records scope, stable record identity, and mapping choices without secrets.
 
 - `source.menu` selects a menu when the input names several. `source.include_archived`, `source.include_floors`, and `source.include_preparation_notes` default to `true`. Change them after agreement or evidence that the feature is out of scope. Set `source.catalog_only` for a catalog run with no menu membership or POS saleability.
-- `source.profile` defaults to `lightspeed-k-series`. Use `normalized` and `source.system` for another vendor. Set both at the first launch with `--source-profile normalized --source-system 'Source POS name'`.
+- New runs default to `normalized`. The runner recognizes a known nested K-Series export layout when starting with that folder and no explicit source name or profile. Set `--source-system 'Source POS name'` and select `--source-profile` when you need a specific layout. Older saved runs without a `source.profile` field use the `lightspeed-k-series` layout.
 - `documentation.extra_modules` selects extra Odoo and equipment topics for the index. Set them with `--modules preparation,printers,payments,viva,appointments` or edit the saved configuration. Add the source vendor’s public official links in `documentation.source_references` as `{"title": "Export documentation", "url": "https://docs.example.invalid/export"}` entries. Record completed research in the `documentation` task with evidence.
 - Complete `target.url`, `version`, `company_id` (an External ID), `currency` and `prices_include_tax`, and confirm the source currency and tax price basis. The provided native model schema targets Odoo 20. The plan links the `before` and `after` CSV paths scoped to the database URL, version and company.
 - In `mapping.taxes_by_department`, list one or more actual Odoo tax External IDs by source department. `mapping.taxes_by_sku` overrides this by source item key, or by SKU when SKU supplies identity. `[]` means explicitly untaxed. Configure the service-profile fiscal mappings separately. `routing_by_department` maps departments to optional preparation-only POS category names.

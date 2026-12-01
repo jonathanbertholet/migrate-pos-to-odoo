@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "skills" / "lightspeed-to-odoo" / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 from migrate import defaults, write_csv, write_json, write_text
 
@@ -44,7 +44,7 @@ SOURCE = {
         ],
     ),
     "tables.csv": (
-        ["floor", "table_name", "seats", "shape", "x_px", "y_px", "width_px", "height_px", "lightspeed_table_reference"],
+        ["floor", "table_name", "seats", "shape", "x_px", "y_px", "width_px", "height_px", "source_table_reference"],
         [
             ["Dining Room", "1", 2, "square", 80, 48, 72, 72, "demo-room-1"],
             ["Dining Room", "2", 4, "rectangle", 192, 48, 104, 72, "demo-room-2"],
@@ -70,13 +70,13 @@ def build_demo(root):
     for filename, (fields, rows) in SOURCE.items():
         write_csv(root / "source" / filename, fields, [dict(zip(fields, row)) for row in rows])
     config = defaults(NAME, "harbor_bistro", None, "https://harbor-bistro.example.invalid")
-    config["source"].update(currency="EUR", prices_include_tax=True)
+    config["source"].update(system="Example POS", currency="EUR", prices_include_tax=True)
     config["target"].update(company_id="demo.bistro_company", version="20.0", currency="EUR", prices_include_tax=True)
     config["mapping"].update(
         taxes_by_department={"Food": ["demo.food_tax"], "Drinks": ["demo.drinks_tax"]},
         routing_by_department={"Food": "Kitchen tickets", "Drinks": "Bar tickets"},
     )
-    config["documentation"]["extra_modules"] = ["preparation", "printers", "payments", "viva", "appointments"]
+    config["documentation"]["extra_modules"] = ["preparation", "printers", "payments", "appointments"]
     write_json(root / "migration.json", config)
     run(root, "run")
     plan = json.loads((root / "output/import-plan.json").read_text(encoding="utf-8"))
@@ -93,8 +93,8 @@ def build_demo(root):
         write_csv(root / stage["after"], reader.fieldnames, rows)
 
     write_text(root / "evidence/vendor-docs.md", "# Assumed migration decisions for this example\n\n"
-               "Harbor Bistro is fictional. Odoo 20 restaurant POS, preparation printing and Viva.com "
-               "are selected to illustrate a module-scoped reference list. See the linked vendor index.\n")
+               "Harbor Bistro is fictional. Odoo 20 restaurant POS, preparation printing and payment terminals "
+               "illustrate a module-scoped reference list. See the linked vendor index.\n")
     write_text(root / "evidence/printer-routing.md", "# Fictional printer routing\n\n"
                "Kitchen tickets receive food. Bar tickets receive drinks. This evidence is simulated. "
                "The network and printer are both waiting on a site check in the example.\n")

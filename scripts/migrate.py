@@ -14,8 +14,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from plan import catalog_plan, checked_id, collisions, comparable, floor_plan, read_target, verify
-from source import (LIGHTSPEED, SOURCE_PROFILES, MigrationError, read_items, read_menu, read_notes,
-                    read_tables, source_files, source_profile, source_system)
+from source import (LIGHTSPEED, NORMALIZED, SOURCE_PROFILES, MigrationError, infer_source_profile,
+                    read_items, read_menu, read_notes, read_tables, source_files, source_profile, source_system)
 from vendor_docs import reference_index, supports_odoo
 
 
@@ -111,6 +111,7 @@ def defaults(name, namespace, source_path, target_url):
         "documentation": {"extra_modules": []},
         "source": {
             "path": str(source_path) if source_path else "source",
+            "profile": NORMALIZED,
             "menu": "", "include_archived": True, "catalog_only": False,
             "include_floors": True, "include_preparation_notes": True,
             "currency": "", "prices_include_tax": None,
@@ -180,12 +181,14 @@ def open_run(root, args):
         if any((root / name).exists() for name in ("migration-progress.html", "progress.json", "output")):
             raise MigrationError("Use a new run directory to preserve existing migration files")
         slug = re.sub(r"[^a-z0-9]+", "_", (name or root.name).lower()).strip("_")
-        profile = profile or ("normalized" if source_name is not None else LIGHTSPEED)
+        source_path = source.resolve() if source else None
+        if profile is None:
+            profile = (NORMALIZED if source_name is not None
+                       else infer_source_profile(source_path or root / "source"))
         prefix = "ls" if profile == LIGHTSPEED else "pos"
         namespace = namespace or f"{prefix}_{slug[:40] or 'restaurant'}"
-        config = defaults(name or root.name, namespace, source.resolve() if source else None, target)
-        if profile != LIGHTSPEED:
-            config["source"]["profile"] = profile
+        config = defaults(name or root.name, namespace, source_path, target)
+        config["source"]["profile"] = profile
         if source_name is not None:
             config["source"]["system"] = source_name.strip()
         check_config(config)
@@ -534,7 +537,7 @@ def main():
     run.add_argument("--namespace")
     run.add_argument("--source", type=Path)
     run.add_argument("--source-profile", choices=SOURCE_PROFILES,
-                     help="Native Lightspeed layout or the normalized CSV contract")
+                     help="Export layout; defaults to normalized CSV or a recognized K-Series layout")
     run.add_argument("--source-system", help="Name of the source POS; selects normalized input unless a profile is supplied")
     run.add_argument("--target")
     run.add_argument("--modules", type=lambda value: [name.strip() for name in value.split(",") if name.strip()],

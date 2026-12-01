@@ -7,19 +7,20 @@
       "preparation",
       "printers",
       "payments",
-      "viva",
       "appointments"
     ]
   },
   "source": {
     "path": "source",
+    "profile": "normalized",
     "menu": "",
     "include_archived": true,
     "catalog_only": false,
     "include_floors": true,
     "include_preparation_notes": true,
     "currency": "EUR",
-    "prices_include_tax": true
+    "prices_include_tax": true,
+    "system": "Example POS"
   },
   "target": {
     "url": "https://harbor-bistro.example.invalid",

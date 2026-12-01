@@ -8,9 +8,9 @@
 
 ## Service presets, pricing and taxes
 
-- Compare all used Lightspeed order profiles against Odoo **Configuration → Presets** and the register’s default. Check table orders and direct sales separately for the intended default preset, fiscal position, fulfillment settings and any service-specific note or price behavior. Include off-premises ordering in scope only where its actual rules are available.
+- Compare the source’s order profiles against Odoo **Configuration → Presets** and the register’s default. Check table orders and direct sales separately for the intended default preset, fiscal position, fulfillment settings and any service-specific note or price behavior. Include off-premises ordering in scope only where its actual rules are available.
 - Confirm whether selling prices are tax-inclusive. Check tax definitions in Accounting and the destination rules and replacements shown by the Odoo build. Verify source and target treatment for drinks, food, tax exemptions and item exceptions as relevant. Record the actual External IDs used by the import. [Odoo taxes](https://www.odoo.com/documentation/20.0/applications/finance/accounting/taxes.html) · [Fiscal positions](https://www.odoo.com/documentation/20.0/applications/finance/accounting/taxes/fiscal_positions.html)
-- Use a controlled unpaid cart with representative SKUs from each materially different mapping. Compare unit price, applied tax, total and rounding with equivalent Lightspeed evidence. Record the selected preset and resolve unexpected tax or rounding before using the register for live sales.
+- Use a controlled unpaid cart with representative SKUs from each materially different mapping. Compare unit price, applied tax, total and rounding with equivalent source evidence. Record the selected preset and resolve unexpected tax or rounding before using the register for live sales.
 
 ## Modifiers, open prices and production
 
@@ -31,6 +31,6 @@
 
 Inspect relationships before archiving unused sample products, categories, attributes, floors or appointment resources. Keep a before readback of any adopted or archived record. Compare the active register and booking resources after cleanup.
 
-Verify the staff calendar's default duration independently of the public booking type. The **Tables → Booking** calendar cell can preselect the table, and the end-time picker has its own **Apply** action. Also check how the combined staff notes and the separate guest questions appear. Use the same evidence pass to review the intended header logo, the confirmation page and individual email templates. [Receipt and booking checks](../skills/lightspeed-to-odoo/references/operational-parity.md#check-receipts-bookings-and-messages)
+Verify the staff calendar's default duration independently of the public booking type. The **Tables → Booking** calendar cell can preselect the table, and the end-time picker has its own **Apply** action. Also check how the combined staff notes and the separate guest questions appear. Use the same evidence pass to review the intended header logo, the confirmation page and individual email templates. [Receipt and booking checks](../references/operational-parity.md#check-receipts-bookings-and-messages)
 
-If preparing representative margin evidence, compare a Lightspeed product-mix line with Odoo using the same quantity, tax-exclusive sales amount and total recorded cost. State the source report period and any unit or rounding assumptions. Use the money and costs actually recorded rather than an estimated recipe margin. [Odoo POS reporting model](https://github.com/odoo/odoo/blob/20.0/addons/point_of_sale/report/pos_order_report.py)
+If preparing representative margin evidence, compare a source sales report line with Odoo using the same quantity, tax-exclusive sales amount and total recorded cost. State the source report period and any unit or rounding assumptions. Use the amounts recorded in each system. [Odoo POS reporting model](https://github.com/odoo/odoo/blob/20.0/addons/point_of_sale/report/pos_order_report.py)

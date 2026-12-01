@@ -14,10 +14,20 @@ class MigrationError(ValueError):
 
 
 LIGHTSPEED = "lightspeed-k-series"
-SOURCE_PROFILES = (LIGHTSPEED, "normalized")
+NORMALIZED = "normalized"
+SOURCE_PROFILES = (NORMALIZED, LIGHTSPEED)
+EXPORT_PATHS = {
+    "active": ("active-items.csv", "01 Catalog/active-items-native.csv"),
+    "archive": ("archived-items.csv", "01 Catalog/archived-items.csv"),
+    "settings": ("item-settings.csv", "01 Catalog/active-item-settings.csv"),
+    "menu": ("menu.csv", "02 POS Menu/carte-buttons.csv", "02 POS Menu/carte-native.csv"),
+    "tables": ("tables.csv", "03 Floor Plans/tables.csv"),
+    "notes": ("production-instructions.csv", "04 POS Configuration/production-instructions.csv"),
+}
 
 
 def source_profile(settings):
+    # Older saved runs used K-Series as the implicit profile.
     profile = settings.get("profile", LIGHTSPEED)
     if profile not in SOURCE_PROFILES:
         raise MigrationError(f"source.profile: use one of {', '.join(SOURCE_PROFILES)}")
@@ -91,19 +101,16 @@ def unique_index(rows, field, context):
     return result
 
 
-def source_files(directory, profile=LIGHTSPEED):
-    alternatives = {
-        "active": ("active-items.csv", "01 Catalog/active-items-native.csv"),
-        "archive": ("archived-items.csv", "01 Catalog/archived-items.csv"),
-        "settings": ("item-settings.csv", "01 Catalog/active-item-settings.csv"),
-        "menu": ("menu.csv", "02 POS Menu/carte-buttons.csv", "02 POS Menu/carte-native.csv"),
-        "tables": ("tables.csv", "03 Floor Plans/tables.csv"),
-        "notes": ("production-instructions.csv", "04 POS Configuration/production-instructions.csv"),
-    }
+def infer_source_profile(directory):
+    has_native_export = any((directory / path).is_file() for paths in EXPORT_PATHS.values() for path in paths[1:])
+    return LIGHTSPEED if has_native_export else NORMALIZED
+
+
+def source_files(directory, profile):
     return {
         name: next((directory / p for p in (paths if profile == LIGHTSPEED else paths[:1])
                     if (directory / p).is_file()), None)
-        for name, paths in alternatives.items()
+        for name, paths in EXPORT_PATHS.items()
     }
 
 

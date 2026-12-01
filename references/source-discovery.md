@@ -4,7 +4,7 @@
 
 Confirm the vendor, product edition, release, site and permissions. Per source, read the first-party export and API guides and check the merchant’s available menus. Use a vendor export, authorized read-only API, or read-only screen inspection as appropriate. Record and link the actual supported path, retrieval date, site coverage and any fields that only appear in the app. Preserve originals under `evidence/source/` and keep source settings read-only.
 
-Use the Lightspeed K-Series profile for K-Series native exports and the [tailored extraction steps](live-workflow.md#lightspeed-k-series). For another system, create a run with `--source-profile normalized --source-system 'Source POS name'`. Save the source vendor's official pages in `documentation.source_references` and record decisions and inaccessible fields in `evidence/vendor-docs.md`.
+Create a run with `--source-system 'Source POS name'` to use normalized exports. For K-Series native exports, select `--source-profile lightspeed-k-series` and follow the tailored extraction steps. Save the source vendor’s official pages in `documentation.source_references` and record decisions and inaccessible fields in `evidence/vendor-docs.md`. [Lightspeed K-Series extraction](live-workflow.md#lightspeed-k-series)
 
 ## Map the observed fields to the shared contract
 

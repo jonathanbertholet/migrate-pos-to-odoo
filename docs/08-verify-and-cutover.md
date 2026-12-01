@@ -20,10 +20,10 @@ Resolve differences in `output/verification.json`. When a model lacks full expor
 Use `run` when new source files, settings or target readbacks arrive. Use `record` for live tasks and substeps. Verified records require evidence inside the run directory. The dashboard shows the difference between completed substeps and remaining work, including deferred workarounds.
 
 ```sh
-python3 -B skills/lightspeed-to-odoo/scripts/migrate.py record --run-dir runs/location \
+python3 -B scripts/migrate.py record --run-dir runs/location \
   --task printers --status waiting --summary 'Kitchen route saved. Awaiting the site network check.'
 
-python3 -B skills/lightspeed-to-odoo/scripts/migrate.py record --run-dir runs/location \
+python3 -B scripts/migrate.py record --run-dir runs/location \
   --task printers --check kitchen-route --status verified \
   --summary 'Confirmed the kitchen printer record and category coverage.' \
   --evidence evidence/target/kitchen-route.md
@@ -33,7 +33,7 @@ Add a newly found device issue with its own `--task`, `--title` and `--section e
 
 ## Prepare the handoff
 
-1. Confirm when the owner wants to switch, which locations and devices are included, who can inspect equipment, and the fallback if the cutover is interrupted. Confirm production activation on the configured database and check existing open POS sessions and bookings before any final configuration change. [Production handoff](../skills/lightspeed-to-odoo/references/site-handoff.md)
+1. Confirm when the owner wants to switch, which locations and devices are included, who can inspect equipment, and the fallback if the cutover is interrupted. Confirm production activation on the configured database and check existing open POS sessions and bookings before any final configuration change. [Production handoff](../references/site-handoff.md)
 2. Compare a final authorized source snapshot to the original. Rebuild for material updates, keep stable IDs, and recheck the affected imports and operational settings. Keep the source POS available according to the agreed transition plan.
 3. Confirm what is verified, what remains open, any agreed native differences, and which on-site prerequisites affect launch. Keep pre-update target exports and approved recovery instructions with the run. Keep historical orders, balances and any financial opening work within their separately agreed scope.
 4. Share the dashboard and relevant evidence through the restaurant’s authorized workspace. For every open item, record the affected register or device, the missing decision or value, and the verification step that will close it. The repository’s synthetic sample is a separate walkthrough anyone with repo access can use.

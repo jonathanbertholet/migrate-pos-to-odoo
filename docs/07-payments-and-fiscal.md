@@ -6,7 +6,7 @@ For each source payment method, record where staff use it, register/device assig
 
 Confirm the target country, company, currency, acquirer, merchant account and authorized deployment mode before provisioning. Configure the appropriate cash or manual methods with the accounting owner. Choose the provider integration by the actual target version and device. Use approved test/sandbox provisioning where it is available. [Odoo supported payment terminals](https://www.odoo.com/documentation/20.0/applications/sales/point_of_sale/payment_methods/terminals.html)
 
-Get provider confirmation for the specific terminal when considering standalone use after ending the source POS subscription or moving it to a new acquirer account. For Tap to Pay, identify the physical phone and its OS. Capture hardware quotes and commissioning lead times with their date and tax basis. [Equipment reuse and purchasing](../skills/lightspeed-to-odoo/references/site-handoff.md#decide-what-to-reuse-before-ordering)
+Get provider confirmation for the specific terminal when considering standalone use after ending the source POS subscription or moving it to a new acquirer account. For Tap to Pay, identify the physical phone and its OS. Capture hardware quotes and commissioning lead times with their date and tax basis. [Equipment reuse and purchasing](../references/site-handoff.md#decide-what-to-reuse-before-ordering)
 
 ## Configure the Odoo payment method
 
@@ -30,4 +30,4 @@ Identify what the venue actually uses and what is required for the site with its
 
 Track confirmations rather than assumptions. The type of Odoo payment method, receipt printer and fiscal device are independent. An open fiscal prerequisite must remain visible in the dashboard even when the rest of the migration is complete.
 
-For Belgium, select the `fiscal-belgium` documentation topic and verify the site’s exact certified POS release, FDM model and firmware along with the provider’s confirmation of the pairing. [Belgian SCE/GKS handoff](../skills/lightspeed-to-odoo/references/site-handoff.md#confirm-the-fiscal-pairing-where-applicable)
+For Belgium, select the `fiscal-belgium` documentation topic and verify the site’s exact certified POS release, FDM model and firmware along with the provider’s confirmation of the pairing. [Belgian SCE/GKS handoff](../references/site-handoff.md#confirm-the-fiscal-pairing-where-applicable)

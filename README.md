@@ -1,6 +1,6 @@
 # Migrate POS to Odoo
 
-A toolkit for migrating a restaurant POS to Odoo 20, from source export through import and an evidence-backed progress dashboard. It supports a tailored Lightspeed K-Series workflow and normalized exports from other POS systems.
+A toolkit for migrating a restaurant POS to Odoo 20, from source export through import and an evidence-backed progress dashboard. It accepts normalized CSV exports and includes guides for supported source profiles.
 
 ## Start a migration
 
@@ -16,4 +16,3 @@ Follow the [migration runbook](docs/agent-runbook.md).
 
 - [Example progress dashboard](examples/demo-report/migration-progress.html)
 - [Operator guides](docs/agent-runbook.md#operator-guides)
-- [Optional Codex setup](docs/agent-runbook.md#optional-codex-installation)

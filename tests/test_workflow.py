@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 REPO = Path(__file__).resolve().parents[1]
-RUNNER = REPO / "skills/lightspeed-to-odoo/scripts/migrate.py"
+RUNNER = REPO / "scripts/migrate.py"
 DEMO = REPO / "examples/demo.py"
 DATA = re.compile(r'<script id="migration-data" type="application/json">(.*?)</script>', re.S)
 
@@ -56,7 +56,7 @@ class WorkflowTest(unittest.TestCase):
         _, checked_in = read_dashboard(REPO / "examples/demo-report")
         for key in ("name", "sections", "statuses", "items", "counts", "links", "source"):
             self.assertEqual(data[key], checked_in[key], key)
-        self.assertEqual(data["source"]["profile"], "lightspeed-k-series")
+        self.assertEqual(data["source"], {"profile": "normalized", "system": "Example POS"})
 
     def test_readbacks_detect_price_drift(self):
         report = read_json(self.demo / "output/verification.json")["stages"]
@@ -73,13 +73,49 @@ class WorkflowTest(unittest.TestCase):
         invoke(RUNNER, "run", "--run-dir", workspace, "--name", name, "--modules", "printers,appointments,fiscal-belgium")
         html, data = read_dashboard(workspace)
         self.assertEqual(data["name"], name)
+        self.assertEqual(data["source"], {"profile": "normalized", "system": "Source POS"})
         self.assertNotIn(name, html)
         index = (workspace / "output/documentation-index.md").read_text()
         self.assertIn("version is unconfirmed", index)
         self.assertIn("epos_printers.html", index)
         self.assertIn("appointments.html", index)
         self.assertNotIn("viva_com.html", index)
+        self.assertNotIn("lightspeedhq.com", index)
         self.assertIn("systemes-certifies/sce-2-0", index)
+
+    def test_recognizes_native_export_and_resumes_older_profile(self):
+        export = self.root / "native-export"
+        for original, relative in {
+            "active-items.csv": "01 Catalog/active-items-native.csv",
+            "archived-items.csv": "01 Catalog/archived-items.csv",
+            "menu.csv": "02 POS Menu/carte-native.csv",
+            "tables.csv": "03 Floor Plans/tables.csv",
+        }.items():
+            destination = export / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.demo / "source" / original, destination)
+        tables = export / "03 Floor Plans/tables.csv"
+        body = tables.read_text(encoding="utf-8").replace("source_table_reference", "lightspeed_table_reference")
+        tables.write_text(body, encoding="utf-8")
+
+        workspace = self.root / "native-run"
+        invoke(RUNNER, "run", "--run-dir", workspace, "--source", export)
+        plan_path = workspace / "output/import-plan.json"
+        plan = read_json(plan_path)
+        self.assertEqual(plan["source"]["profile"], "lightspeed-k-series")
+        self.assertEqual(plan["source_errors"], [])
+        self.assertEqual([stage["rows"] for stage in plan["stages"]], [2, 5, 2, 3])
+        self.assertIn("lightspeedhq.com", (workspace / "output/documentation-index.md").read_text(encoding="utf-8"))
+        before = {stage["key"]: (workspace / stage["file"]).read_bytes() for stage in plan["stages"]}
+
+        config_path = workspace / "migration.json"
+        config = read_json(config_path)
+        del config["source"]["profile"]
+        config_path.write_text(json.dumps(config), encoding="utf-8")
+        invoke(RUNNER, "run", "--run-dir", workspace)
+        resumed = read_json(plan_path)
+        self.assertEqual(resumed["source"], plan["source"])
+        self.assertEqual({stage["key"]: (workspace / stage["file"]).read_bytes() for stage in resumed["stages"]}, before)
 
     def test_unsupported_release_blocks_import_and_odoo_20_guidance(self):
         workspace = self.root / "older"

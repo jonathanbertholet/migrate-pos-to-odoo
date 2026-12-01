@@ -4,7 +4,7 @@
 
 Record the source POS, edition, business location and register configurations. Identify the Odoo database address, company, intended register, exact server release, country/localization, currency, language and timezone. Confirm whether the target is staging, a new production database, or an existing production database with products or open POS sessions. Keep one run folder per location and destination scope.
 
-Record the source access method. Use authenticated, read-only views, existing exports or an authorized API client with the merchant’s consent. Use the tailored Lightspeed K-Series profile for that source and the shared normalized profile for other systems. On Odoo, test access to the relevant app menus and distinguish permission errors from modules that are unavailable or uninstalled. Note the deployment and plan because they affect supported API access. [Adapt a new source](../skills/lightspeed-to-odoo/references/source-discovery.md) · [Odoo external API](https://www.odoo.com/documentation/20.0/developer/reference/external_api.html)
+Record the source access method. Use authenticated, read-only views, existing exports or an authorized API client with the merchant’s consent. Use normalized exports by default and select a named profile for a supported source layout. On Odoo, test access to the relevant app menus and distinguish permission errors from modules that are unavailable or uninstalled. Note the deployment and plan because they affect supported API access. [Adapt a new source](../references/source-discovery.md) · [Odoo external API](https://www.odoo.com/documentation/20.0/developer/reference/external_api.html)
 
 Inventory scope with the owner before selecting settings:
 
@@ -25,7 +25,7 @@ Inventory scope with the owner before selecting settings:
 5. Mark the documentation task with the evidence file. The dashboard separately shows the generated reading list and the completed review.
 
 ```sh
-python3 -B skills/lightspeed-to-odoo/scripts/migrate.py run --run-dir runs/location \
+python3 -B scripts/migrate.py run --run-dir runs/location \
   --name 'Restaurant name' --target 'https://odoo.example.invalid' \
   --modules preparation,printers,payments,viva,appointments
 ```

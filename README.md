@@ -1,4 +1,4 @@
-# Restaurant POS → Odoo migration
+# Migrate POS to Odoo
 
 A toolkit for migrating a restaurant POS to Odoo 20, from source export through import and an evidence-backed progress dashboard. It supports a tailored Lightspeed K-Series workflow and normalized exports from other POS systems.
 
@@ -7,7 +7,7 @@ A toolkit for migrating a restaurant POS to Odoo 20, from source export through 
 Give the agent access to this private repo and paste the following.
 
 ```text
-Visit https://github.com/jonathanbertholet/lightspeed-to-odoo and follow the instructions in the README.
+Visit https://github.com/jonathanbertholet/migrate-pos-to-odoo and follow the instructions in the README.
 ```
 
 Follow the [migration runbook](docs/agent-runbook.md).

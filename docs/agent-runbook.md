@@ -10,6 +10,25 @@ Start with the conversation, shared exports and any matching `migration.json`. I
 
 With source exports in hand and Odoo access pending, validate the source and generate the plan and dashboard. Keep target application and verification waiting. With target access and source data pending, confirm the destination, modules and inventory while requesting the missing export. Record the specific access or data needed to proceed.
 
+## Set up the runner
+
+Check the Python runtime before running the toolkit. The runner uses Python’s standard library, including `fcntl`, and the dashboard is a standalone HTML file.
+
+```sh
+python3 -B - <<'PY'
+import fcntl
+import sys
+
+if sys.version_info < (3, 10):
+    raise SystemExit("Python 3.10 or newer is required.")
+print(sys.version.split()[0])
+PY
+```
+
+Use the existing runtime when this passes. If Python is missing or too old, provision Python 3.10 or newer through the workspace’s approved runtime or package manager, then repeat the check using that interpreter. If `fcntl` is unavailable, use a supported macOS or Linux workspace. Request any specific installation permission you need and continue with the work the current access allows.
+
+For live work, use the agent’s supported browser tools or authorized vendor APIs. If a source-specific converter requires an additional package, install it in an isolated environment and record the package and version in the run notes.
+
 ## Instructions for the agent
 
 Use the tools available to carry out each authorized step. For a live migration, apply and verify scoped changes in Odoo. For a plan or audit, prepare the artifacts and findings. Keep the source POS read-only. Use authorized sign-ins or interfaces, keep credentials in the service or approved secret store, and keep merchant data in the approved run workspace. Run shell commands from the repository root.

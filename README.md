@@ -4,7 +4,7 @@ A toolkit for migrating a restaurant POS to Odoo 20, from source export through 
 
 ## Start a migration
 
-Give the agent access to this private repo and paste the following.
+Copy this into the agent’s chat.
 
 ```text
 Visit https://github.com/jonathanbertholet/migrate-pos-to-odoo and follow the instructions in the README.

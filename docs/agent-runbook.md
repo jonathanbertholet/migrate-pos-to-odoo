@@ -4,7 +4,7 @@ Use this runbook to carry out or audit a restaurant POS migration to Odoo. The u
 
 ## Access and prerequisites
 
-Open this private repository through authorized GitHub access or an existing checkout. Generating artifacts requires a writable workspace and Python 3.10+ on macOS or Linux. Live migrations also need authorized access to the vendor interfaces used for export, import and verification.
+Open this repository on GitHub or use a local checkout. Generating artifacts requires a writable workspace and Python 3.10+ on macOS or Linux. Live migrations also need authorized access to the vendor interfaces used for export, import and verification.
 
 Start with the conversation, shared exports and any matching `migration.json`. If the link arrives without the migration details, ask together for whichever of the restaurant, source POS or export folder, Odoo destination and requested mode are missing. Resume a matching run when one is available.
 
